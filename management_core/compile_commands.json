@@ -1,0 +1,127 @@
+[
+  {
+    "arguments": [
+      "/usr/bin/clang-18",
+      "--target=riscv32",
+      "-march=rv32imzve32x",
+      "-mabi=ilp32",
+      "-mcmodel=medany",
+      "-fvisibility=hidden",
+      "-Wall",
+      "-Wno-unused-command-line-argument",
+      "-g3",
+      "-I/home/main/mnt/vicuna-software//lib/",
+      "-c",
+      "-o",
+      "/home/main/mnt/vicuna-software//build/test.o",
+      "/home/main/mnt/vicuna-software//src/test.c"
+    ],
+    "directory": "/home/main/mnt/vicuna-software",
+    "file": "/home/main/mnt/vicuna-software/src/test.c",
+    "output": "/home/main/mnt/vicuna-software/build/test.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/clang-18",
+      "--target=riscv32",
+      "-march=rv32imzve32x",
+      "-mabi=ilp32",
+      "-mcmodel=medany",
+      "-fvisibility=hidden",
+      "-Wall",
+      "-Wno-unused-command-line-argument",
+      "-g3",
+      "-I/home/main/mnt/vicuna-software//lib/",
+      "-c",
+      "-o",
+      "/home/main/mnt/vicuna-software//build/lib/runtime.o",
+      "/home/main/mnt/vicuna-software//src/lib/runtime.c"
+    ],
+    "directory": "/home/main/mnt/vicuna-software",
+    "file": "/home/main/mnt/vicuna-software/src/lib/runtime.c",
+    "output": "/home/main/mnt/vicuna-software/build/lib/runtime.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/clang-18",
+      "--target=riscv32",
+      "-march=rv32imzve32x",
+      "-mabi=ilp32",
+      "-mcmodel=medany",
+      "-fvisibility=hidden",
+      "-Wall",
+      "-Wno-unused-command-line-argument",
+      "-g3",
+      "-I/home/main/mnt/vicuna-software//lib/",
+      "-c",
+      "-o",
+      "/home/main/mnt/vicuna-software//build/lib/timer.o",
+      "/home/main/mnt/vicuna-software//src/lib/timer.c"
+    ],
+    "directory": "/home/main/mnt/vicuna-software",
+    "file": "/home/main/mnt/vicuna-software/src/lib/timer.c",
+    "output": "/home/main/mnt/vicuna-software/build/lib/timer.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/clang-18",
+      "--target=riscv32",
+      "-march=rv32imzve32x",
+      "-mabi=ilp32",
+      "-mcmodel=medany",
+      "-fvisibility=hidden",
+      "-Wall",
+      "-Wno-unused-command-line-argument",
+      "-g3",
+      "-I/home/main/mnt/vicuna-software//lib/",
+      "-c",
+      "-o",
+      "/home/main/mnt/vicuna-software//build/lib/gpio.o",
+      "/home/main/mnt/vicuna-software//src/lib/gpio.c"
+    ],
+    "directory": "/home/main/mnt/vicuna-software",
+    "file": "/home/main/mnt/vicuna-software/src/lib/gpio.c",
+    "output": "/home/main/mnt/vicuna-software/build/lib/gpio.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/clang-18",
+      "--target=riscv32",
+      "-march=rv32imzve32x",
+      "-mabi=ilp32",
+      "-mcmodel=medany",
+      "-fvisibility=hidden",
+      "-Wall",
+      "-Wno-unused-command-line-argument",
+      "-g3",
+      "-I/home/main/mnt/vicuna-software//lib/",
+      "-c",
+      "-o",
+      "/home/main/mnt/vicuna-software//build/lib/uart.o",
+      "/home/main/mnt/vicuna-software//src/lib/uart.c"
+    ],
+    "directory": "/home/main/mnt/vicuna-software",
+    "file": "/home/main/mnt/vicuna-software/src/lib/uart.c",
+    "output": "/home/main/mnt/vicuna-software/build/lib/uart.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/clang-18",
+      "--target=riscv32",
+      "-march=rv32imzve32x",
+      "-mabi=ilp32",
+      "-mcmodel=medany",
+      "-fvisibility=hidden",
+      "-Wall",
+      "-Wno-unused-command-line-argument",
+      "-g3",
+      "-c",
+      "-o",
+      "/home/main/mnt/vicuna-software//build/crt0.o",
+      "/home/main/mnt/vicuna-software//src/crt0.S"
+    ],
+    "directory": "/home/main/mnt/vicuna-software",
+    "file": "/home/main/mnt/vicuna-software/src/crt0.S",
+    "output": "/home/main/mnt/vicuna-software/build/crt0.o"
+  }
+]
