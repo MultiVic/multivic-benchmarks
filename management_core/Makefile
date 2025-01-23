@@ -4,7 +4,7 @@ SRC_DIR := $(SW_DIR)src
 RISCV_CC         :=clang-19 --target=riscv32
 RISCV_DUMP          := llvm-objdump-17
 RISCV_OBCP          := llvm-objcopy-17
-ARCH                := rv32imzve32x
+ARCH                := rv32im
 CC_SPECIFIC_OPTIONS := -fuse-ld=lld -Wno-unused-command-line-argument -g3
 LD_SCRIPT           := $(SW_DIR)lld_link.ld
 
