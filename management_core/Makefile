@@ -1,7 +1,7 @@
 SW_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 SRC_DIR := $(SW_DIR)src
 
-RISCV_CC         :=clang-17 --target=riscv32
+RISCV_CC         :=clang-19 --target=riscv32
 RISCV_DUMP          := llvm-objdump-17
 RISCV_OBCP          := llvm-objcopy-17
 ARCH                := rv32imzve32x

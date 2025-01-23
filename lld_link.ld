@@ -19,24 +19,53 @@ _stack_start   = ORIGIN(stack) + LENGTH(stack);
 
 _entry_point = _vectors_start + 0x80;
 ENTRY(_entry_point)
+PROG_FUNC = 0x100;
+STATUS_LOAD = 0x00100010;
 
 SECTIONS
 {
-    .text : {
+
+    .text_management 0x0 : {
         . = ALIGN(4);
 
 		_vectors_start = .;
         KEEP(*(.vectors))
 		_vectors_end = .;
-        
-        /* Rust dependency */
-        KEEP(*(.init));
-        KEEP(*(.init.rust));
 
-        *(.text)
-        *(.text.*)
-        . = ALIGN(4);
+        *management_core.o(.text)
+        *management_core.o(.text.*)
     }  > rom
+
+    .text_vector  : { KEEP(*vector_program.o(.text)) } >ram
+    __load_start_text_vector = LOADADDR (.text_vector);
+
+    /*.text 0x0: AT(0x0) {
+        . = ALIGN(4);
+
+		_vectors_start = .;
+        KEEP(*(.vectors))
+		_vectors_end = .;
+
+        *management_core.o(.text)
+        *management_core.o(.text.*)
+    } > rom
+    __load_start_text = LOADADDR (.text);
+    __load_stop_text = LOADADDR (.text) + SIZEOF (.text);
+    .text_vector  0x0 :  AT (0x10000000){ KEEP(*vector_program.o(.text)) } >ram
+    __load_start_text_vector = LOADADDR (.text_vector);
+    __load_stop_text_vector = LOADADDR (.text_vector);*/
+    
+
+    _vectors_start = .;
+
+    /*OVERLAY 0x0 : AT (0x00200000)
+    {
+        .text0 { *vector_program.o(.text) } 
+        .text1 {
+        *(.vectors)
+        *management_core.o(.text) }
+    } > rom*/
+
 
     .rodata : {
         . = ALIGN(4);
@@ -47,6 +76,7 @@ SECTIONS
         . = ALIGN(4);
         *(.data);
     } > ram
+
 
     .bss :
     {

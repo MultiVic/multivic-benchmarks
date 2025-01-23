@@ -30,8 +30,8 @@ else ifeq ($(COMPILER),llvm)
                              sed -n '/clang-[0-9][0-9]*$$/p' |                \
                              awk -F"-" '$$NF>=17' | (cat && echo clang) |     \
                              head -n 1) --target=riscv32
-    RISCV_DUMP          := llvm-objdump-17
-    RISCV_OBCP          := llvm-objcopy-17
+    RISCV_DUMP          := llvm-objdump-19
+    RISCV_OBCP          := llvm-objcopy-19
     ARCH                := rv32imzve32x
     CC_SPECIFIC_OPTIONS := -fuse-ld=lld -Wno-unused-command-line-argument -g3
     LD_SCRIPT           := $(SW_DIR)lld_link.ld
