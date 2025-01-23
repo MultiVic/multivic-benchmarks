@@ -39,34 +39,6 @@ SECTIONS
     .text_vector  : { KEEP(*vector_program.o(.text)) } >ram
     __load_start_text_vector = LOADADDR (.text_vector);
 
-    /*.text 0x0: AT(0x0) {
-        . = ALIGN(4);
-
-		_vectors_start = .;
-        KEEP(*(.vectors))
-		_vectors_end = .;
-
-        *management_core.o(.text)
-        *management_core.o(.text.*)
-    } > rom
-    __load_start_text = LOADADDR (.text);
-    __load_stop_text = LOADADDR (.text) + SIZEOF (.text);
-    .text_vector  0x0 :  AT (0x10000000){ KEEP(*vector_program.o(.text)) } >ram
-    __load_start_text_vector = LOADADDR (.text_vector);
-    __load_stop_text_vector = LOADADDR (.text_vector);*/
-    
-
-    _vectors_start = .;
-
-    /*OVERLAY 0x0 : AT (0x00200000)
-    {
-        .text0 { *vector_program.o(.text) } 
-        .text1 {
-        *(.vectors)
-        *management_core.o(.text) }
-    } > rom*/
-
-
     .rodata : {
         . = ALIGN(4);
         *(.rodata);
