@@ -16,8 +16,10 @@ link:
     # change VMA
     riscv32-unknown-elf-objcopy --change-section-vma .text_vector=0 build/out.elf
     # generate vmem
-    srec_cat build/out.elf -binary -crop 0x000000 0x010000                   -byte-swap 4 -o build/rom.vmem -vmem
-    srec_cat build/out.elf -binary -crop 0x100000 0x110000 -offset -0x100000 -byte-swap 4 -o build/ram.vmem -vmem
+    riscv32-unknown-elf-objcopy -O binary build/out.elf build/out.bin
+
+    srec_cat build/out.bin -binary -crop 0x000000 0x010000                   -byte-swap 4 -o build/rom.vmem -vmem
+    srec_cat build/out.bin -binary -crop 0x100000 0x110000 -offset -0x100000 -byte-swap 4 -o build/ram.vmem -vmem
 
 
 dis:
