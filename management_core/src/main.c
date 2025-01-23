@@ -1,5 +1,4 @@
 #include "lib/uart.h"
-#include <riscv_vector.h>
 #include <stdint.h>
 
 int main(void) {

@@ -25,7 +25,7 @@ STATUS_LOAD = 0x00100010;
 SECTIONS
 {
 
-    .text_management 0x0 : {
+    .text_management : {
         . = ALIGN(4);
 
 		_vectors_start = .;
@@ -49,7 +49,6 @@ SECTIONS
         *(.data);
     } > ram
 
-
     .bss :
     {
         . = ALIGN(4);
@@ -60,9 +59,6 @@ SECTIONS
         _bss_end = .;
         . = ALIGN(4);
     } > ram
-    /* Rust dependency */
-    _sbss = _bss_start;
-    _ebss = _bss_end;
 
     /* ensure there is enough room for stack */
     .stack (NOLOAD): {

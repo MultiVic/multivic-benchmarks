@@ -18,19 +18,8 @@ ifeq ($(COMPILER),gcc)
     ARCH                := rv32imv
     LD_SCRIPT           := $(SW_DIR)link.ld
 else ifeq ($(COMPILER),llvm)
-    # Pick the first clang executable in $PATH with version >= 17, or the
-    # default clang if there is no clang >= 17; the individual steps are:
-    #  - find all files containing 'clang*' in all directories in $PATH
-    #  - use sed to select all those that match 'clang-[0-9]+'
-    #  - use awk to select all those that end with a number >= 17
-    #  - append 'clang' to that list in case there is no clang >= 17
-    #  - select the first executable from that list
-    RISCV_CC            := $(shell find `echo $$PATH | sed 's/:/ /g'`         \
-                             -maxdepth 1 -name 'clang*' |                     \
-                             sed -n '/clang-[0-9][0-9]*$$/p' |                \
-                             awk -F"-" '$$NF>=17' | (cat && echo clang) |     \
-                             head -n 1) --target=riscv32
-    RISCV_DUMP          := llvm-objdump-19
+    RISCV_CC            := clang-19
+	RISCV_DUMP          := llvm-objdump-19
     RISCV_OBCP          := llvm-objcopy-19
     ARCH                := rv32imzve32x
     CC_SPECIFIC_OPTIONS := -fuse-ld=lld -Wno-unused-command-line-argument -g3
@@ -38,7 +27,7 @@ else ifeq ($(COMPILER),llvm)
 endif
 
 
-RISCV_FLAGS := -march=$(ARCH) -mabi=ilp32 -static -mcmodel=medany             \
+RISCV_FLAGS := -target riscv32 -march=$(ARCH) -mabi=ilp32 -static -mcmodel=medany             \
                -fvisibility=hidden -nostdlib -nostartfiles -Wall              \
                $(CC_SPECIFIC_OPTIONS)
 
