@@ -38,6 +38,7 @@ SECTIONS
 
     .text_vector  : { KEEP(*vector_program.o(.text)) } >ram
     __load_start_text_vector = LOADADDR (.text_vector);
+    __load_size_text_vector = LOADADDR(.text_vector) + SIZEOF (.text_vector);
 
     .rodata : {
         . = ALIGN(4);
