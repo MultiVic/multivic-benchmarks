@@ -23,7 +23,7 @@ link:
 
 
 dis:
-    riscv32-unknown-elf-objdump -d .build/out.elf > ./build/dis.asm
+    riscv32-unknown-elf-objdump -d ./build/out.elf > ./build/dis.asm
     nvim ./build/dis.asm
 
 elf:
