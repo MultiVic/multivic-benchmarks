@@ -1,10 +1,7 @@
 #include <riscv_vector.h>
 #include <stdint.h>
+#include "../../common/common.h"
 
-
-int main(void) {
-  while (1) {
-  }
-
-  return 0;
+EntryFunction entry() {
+    return 0;
 }

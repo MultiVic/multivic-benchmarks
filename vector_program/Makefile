@@ -18,7 +18,7 @@ CFLAGS := $(CFLAGS) -I$(SRC_DIR)
 BUILD_DIR := $(SW_DIR)build
 
 SRCS := $(shell find $(SRC_DIR)/lib $(SRC_DIR)/$(PROG) -name '*.c')
-OBJS := $(BUILD_DIR)/crt0.o $(subst $(SRC_DIR), $(BUILD_DIR), $(SRCS:.c=.o))
+OBJS := $(subst $(SRC_DIR), $(BUILD_DIR), $(SRCS:.c=.o))
 
 # add crt0 to object files
 

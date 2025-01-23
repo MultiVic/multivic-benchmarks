@@ -10,11 +10,13 @@ build:
 link:
     # hide symbols
     riscv32-unknown-elf-objcopy --localize-hidden build/vector_program.o
-    riscv32-unknown-elf-objcopy --localize-symbol=_start build/management_core.o
+    riscv32-unknown-elf-objcopy --globalize-symbol=entry build/vector_program.o
+    #riscv32-unknown-elf-objcopy --localize-symbol=_start build/management_core.o
+
     # link
     clang-19 -target riscv32 -march=rv32imv -mabi=ilp32 -static -mcmodel=medany -fuse-ld=lld -Wno-unused-command-line-argument -g3 -fvisibility=hidden -nostdlib -nostartfiles -Wall -T lld_link.ld ./build/*.o -o build/out.elf
     # change VMA
-    riscv32-unknown-elf-objcopy --change-section-vma .text_vector=0 build/out.elf
+    riscv32-unknown-elf-objcopy --change-section-vma .text_vector=1000 build/out.elf
     # generate vmem
     riscv32-unknown-elf-objcopy -O binary build/out.elf build/out.bin
 
@@ -29,6 +31,14 @@ dis:
 elf:
     riscv32-unknown-elf-readelf -a ./build/out.elf > build/elf.asm
     nvim build/elf.asm
+
+elf_vector:
+    riscv32-unknown-elf-readelf -a ./vector_loader/build/test.elf > build/elf_vector.asm
+    nvim build/elf_vector.asm
+
+dis_vector:
+    riscv32-unknown-elf-objdump -d ./vector_loader/build/test.elf > build/dis_vector.asm
+    nvim build/dis_vector.asm
 
 clean:
     cd ./management_core/ && make clean
