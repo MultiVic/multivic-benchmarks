@@ -16,8 +16,14 @@ link:
     # link
     clang-19 -target riscv32 -march=rv32imv -mabi=ilp32 -static -mcmodel=medany -fuse-ld=lld -Wno-unused-command-line-argument -g3 -fvisibility=hidden -nostdlib -nostartfiles -Wall -T lld_link.ld ./build/*.o -o build/out.elf
     # change VMA
-    riscv32-unknown-elf-objcopy --change-section-vma .text_vector=1000 build/out.elf
+    riscv32-unknown-elf-objcopy --change-section-vma .text_vector=4096 build/out.elf
     # generate vmem
+    clang-19 -target riscv32 -march=rv32imv -mabi=ilp32 -static -mcmodel=medany -fuse-ld=lld -Wno-unused-command-line-argument -g3 -fvisibility=hidden -nostdlib -nostartfiles -Wall -T ./vector_program/lld_link.ld ./build/vector_program.o -o ./build2/out.elf
+    #riscv32-unknown-elf-objcopy --dump-section  .text_vector=./build2/text.bin ./build2/out.elf alternative to below
+    riscv32-unknown-elf-objcopy -j .text -O binary ./build2/out.elf ./build2/text.bin
+    riscv32-unknown-elf-objcopy --update-section  .text_vector=./build2/text.bin ./build/out.elf
+    riscv32-unknown-elf-objcopy --set-section-flags .text_vector=alloc,readonly ./build/out.elf
+
     riscv32-unknown-elf-objcopy -O binary build/out.elf build/out.bin
 
     srec_cat build/out.bin -binary -crop 0x000000 0x010000                   -byte-swap 4 -o build/rom.vmem -vmem
@@ -44,4 +50,4 @@ clean:
     cd ./management_core/ && make clean
     cd ./vector_loader/ && make clean
     cd ./vector_program/ && make clean
-    rm -r ./build/*
+    rm -r ./build/* 

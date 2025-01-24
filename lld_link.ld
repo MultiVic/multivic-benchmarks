@@ -21,6 +21,8 @@ _entry_point = _vectors_start + 0x80;
 ENTRY(_entry_point)
 PROG_FUNC = 0x100;
 STATUS_LOAD = 0x00100010;
+VECTOR_PROGRAM_OFFSET = 0x1000;
+
 
 SECTIONS
 {
@@ -37,8 +39,8 @@ SECTIONS
     }  > rom
 
     .text_vector  : { KEEP(*vector_program.o(.text)) } >ram
-    __load_start_text_vector = LOADADDR (.text_vector);
-    __load_size_text_vector = LOADADDR(.text_vector) + SIZEOF (.text_vector);
+    load_start_text_vector = LOADADDR (.text_vector);
+    load_size_text_vector = SIZEOF (.text_vector);
 
     .rodata : {
         . = ALIGN(4);
