@@ -1,7 +1,5 @@
 #include <stdint.h>
 
-//uint32_t STATUS_OFFSET = 0x100;
-
 #define STATUS0_OFFSET 0x100
 typedef uint32_t (*EntryFunction)();
 
