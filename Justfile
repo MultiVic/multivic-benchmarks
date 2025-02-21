@@ -4,8 +4,8 @@ default:
 build:
     cd ./management_core/ && make
     ld.lld -r $(find ./management_core/build/ -type f -name "*.o") -o ./build/management_core.o
-    cd ./vector_program/ && make
-    ld.lld -r $(find ./vector_program/build/ -type f -name "*.o") -o ./build/vector_program.o
+    cd ./benchmarks/test/ && make
+    ld.lld -r $(find ./benchmarks/test/build/ -type f -name "*.o") -o ./build/vector_program.o
     cd ./vector_loader/ && make all vmem
 link:
     # hide symbols
@@ -18,7 +18,7 @@ link:
     # change VMA
     riscv32-unknown-elf-objcopy --change-section-vma .text_vector=4096 build/out.elf
     # generate vmem
-    clang-19 -target riscv32 -march=rv32imv -mabi=ilp32 -static -mcmodel=medany -fuse-ld=lld -Wno-unused-command-line-argument -g3 -fvisibility=hidden -nostdlib -nostartfiles -Wall -T ./vector_program/lld_link.ld ./build/vector_program.o -o ./build2/out.elf
+    clang-19 -target riscv32 -march=rv32imv -mabi=ilp32 -static -mcmodel=medany -fuse-ld=lld -Wno-unused-command-line-argument -g3 -fvisibility=hidden -nostdlib -nostartfiles -Wall -T ./benchmarks/test/lld_link.ld ./build/vector_program.o -o ./build2/out.elf
     #riscv32-unknown-elf-objcopy --dump-section  .text_vector=./build2/text.bin ./build2/out.elf alternative to below
     riscv32-unknown-elf-objcopy -j .text -O binary ./build2/out.elf ./build2/text.bin
     riscv32-unknown-elf-objcopy --update-section  .text_vector=./build2/text.bin ./build/out.elf
@@ -49,5 +49,5 @@ dis_vector:
 clean:
     cd ./management_core/ && make clean
     cd ./vector_loader/ && make clean
-    cd ./vector_program/ && make clean
+    cd ./benchmarks/test/ && make clean
     rm -r ./build/* 
