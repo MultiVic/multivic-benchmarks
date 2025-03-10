@@ -2,7 +2,7 @@
 #include <stdint.h>
 #include "../../common/common.h"
 
-volatile struct Status* const test = (void*) (0x100000 + STATUS0_OFFSET);
+volatile struct VicunaStatus* const test = (void*) (0x100000 + STATUS0_OFFSET);
 int main(void) {
   while (1) {
         if(test->vector_status==2){
