@@ -2,15 +2,19 @@
 #define COMMAND_H
 
 #include "command_declarations.h"
-#include "../lib/dma.h"
 
 /**
  * Contains information about how to execute commands.
  */
 typedef struct {
-  unsigned debug_over_uart : 1;
-      void* dma_adress;
-
+    unsigned debug_over_uart : 1;
+    void *dma_adress;
+    unsigned time_between_polls_wait_done : 32;
+    unsigned vicuna_instr_start : 32;
+    unsigned vicuna_data_start : 32;
+    unsigned vicuna_instr_offset : 32;
+    unsigned vicuna_data_offset : 32;
+    unsigned vicuna_status_offset : 32;
 } ExecutionSettings;
 
 /**
@@ -22,5 +26,8 @@ typedef struct {
  */
 void execute_command(Command *command, ExecutionSettings *settings);
 void execute_mem_command(MemCommand *command, ExecutionSettings *settings);
+void execute_wait_command(WaitCommand command, ExecutionSettings *settings);
+void execute_wait_till_done_command(WaitTillDoneCommand command,
+                                    ExecutionSettings *settings);
 
 #endif // COMMAND_H
