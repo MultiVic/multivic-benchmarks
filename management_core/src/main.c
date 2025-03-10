@@ -36,8 +36,9 @@ int main(void) {
         .target_address = 0x201000,
         .target_bus = 1,
         .size = (uint32_t)&load_size_text_vector};
-    execute_mem_command(&command_get_status, &execution_settings);
+
     execute_mem_command(&command_load_instr, &execution_settings);
+    execute_mem_command(&command_get_status, &execution_settings);
 
     while (1) {
         asm volatile("wfi");
