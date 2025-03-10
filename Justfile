@@ -1,13 +1,17 @@
 default:
     @just --list
 
+compile BENCHMARK:
+    @just build
+    @just link {{BENCHMARK}}
+
 build:
     cd ./management_core/ && make
     ld.lld -r $(find ./management_core/build/ -type f -name "*.o") -o ./build/management_core.o
     cd ./benchmarks/test/ && make
     ld.lld -r $(find ./benchmarks/test/build/ -type f -name "*.o") -o ./build/vector_program.o
     cd ./vector_loader/ && make all vmem
-link:
+link BENCHMARK:
     # hide symbols
     riscv32-unknown-elf-objcopy --localize-hidden build/vector_program.o
     riscv32-unknown-elf-objcopy --globalize-symbol=entry build/vector_program.o
@@ -19,7 +23,7 @@ link:
     riscv32-unknown-elf-objcopy --change-section-vma .text_vector=4096 build/out.elf
     # generate vmem
     mkdir -p ./build/program_fix
-    clang-19 -target riscv32 -march=rv32imv -mabi=ilp32 -static -mcmodel=medany -fuse-ld=lld -Wno-unused-command-line-argument -g3 -fvisibility=hidden -nostdlib -nostartfiles -Wall -T ./benchmarks/test/lld_link.ld ./build/vector_program.o -o ./build/program_fix/out.elf
+    clang-19 -target riscv32 -march=rv32imv -mabi=ilp32 -static -mcmodel=medany -fuse-ld=lld -Wno-unused-command-line-argument -g3 -fvisibility=hidden -nostdlib -nostartfiles -Wall -T ./benchmarks/{{BENCHMARK}}/lld_link.ld ./build/vector_program.o -o ./build/program_fix/out.elf
     #riscv32-unknown-elf-objcopy --dump-section  .text_vector=./build/program_fix/text.bin ./build/program_fix/out.elf alternative to below
     riscv32-unknown-elf-objcopy -j .text -O binary ./build/program_fix/out.elf ./build/program_fix/text.bin
     riscv32-unknown-elf-objcopy --update-section  .text_vector=./build/program_fix/text.bin ./build/out.elf
@@ -50,5 +54,5 @@ dis_vector:
 clean:
     cd ./management_core/ && make clean
     cd ./vector_loader/ && make clean
-    cd ./benchmarks/test/ && make clean
+    cd ./benchmarks/*/ && make clean
     rm -r ./build/* 
