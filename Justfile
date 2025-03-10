@@ -18,10 +18,11 @@ link:
     # change VMA
     riscv32-unknown-elf-objcopy --change-section-vma .text_vector=4096 build/out.elf
     # generate vmem
-    clang-19 -target riscv32 -march=rv32imv -mabi=ilp32 -static -mcmodel=medany -fuse-ld=lld -Wno-unused-command-line-argument -g3 -fvisibility=hidden -nostdlib -nostartfiles -Wall -T ./benchmarks/test/lld_link.ld ./build/vector_program.o -o ./build2/out.elf
-    #riscv32-unknown-elf-objcopy --dump-section  .text_vector=./build2/text.bin ./build2/out.elf alternative to below
-    riscv32-unknown-elf-objcopy -j .text -O binary ./build2/out.elf ./build2/text.bin
-    riscv32-unknown-elf-objcopy --update-section  .text_vector=./build2/text.bin ./build/out.elf
+    mkdir -p ./build/program_fix
+    clang-19 -target riscv32 -march=rv32imv -mabi=ilp32 -static -mcmodel=medany -fuse-ld=lld -Wno-unused-command-line-argument -g3 -fvisibility=hidden -nostdlib -nostartfiles -Wall -T ./benchmarks/test/lld_link.ld ./build/vector_program.o -o ./build/program_fix/out.elf
+    #riscv32-unknown-elf-objcopy --dump-section  .text_vector=./build/program_fix/text.bin ./build/program_fix/out.elf alternative to below
+    riscv32-unknown-elf-objcopy -j .text -O binary ./build/program_fix/out.elf ./build/program_fix/text.bin
+    riscv32-unknown-elf-objcopy --update-section  .text_vector=./build/program_fix/text.bin ./build/out.elf
     riscv32-unknown-elf-objcopy --set-section-flags .text_vector=alloc,readonly ./build/out.elf
 
     riscv32-unknown-elf-objcopy -O binary build/out.elf build/out.bin
