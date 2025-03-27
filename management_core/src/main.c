@@ -37,12 +37,15 @@ int main(void) {
                                      .target_bus = 1,
                                      .size = (uint32_t)&load_size_text_vector};
 
-    execute_mem_command(&command_load_instr, &execution_settings);
-    execute_mem_command(&command_get_status, &execution_settings);
-    PrintCommand print_test = {.message = "test" };
+    PrintCommand print_test = {.message = "test\n"};
+    Command commands[] = {
+        {.type = MEM, .command = {.mem = &command_get_status}},
+        {.type = MEM, .command = {.mem = &command_load_instr}},
+        {.type = PRINT, .command = {.print = &print_test}}};
 
-    execute_print_command(&print_test,
-                          &execution_settings);
+    for(int i = 0; i<3;i++) {
+        execute_command(commands[i],&execution_settings);
+    }
 
     while (1) {
         asm volatile("wfi");
