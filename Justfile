@@ -2,14 +2,14 @@ default:
     @just --list
 
 compile BENCHMARK:
-    @just build
+    @just build {{BENCHMARK}}
     @just link {{BENCHMARK}}
 
-build:
+build BENCHMARK:
     cd ./management_core/ && make
     ld.lld -r $(find ./management_core/build/ -type f -name "*.o") -o ./build/management_core.o
-    cd ./benchmarks/test/ && make
-    ld.lld -r $(find ./benchmarks/test/build/ -type f -name "*.o") -o ./build/vector_program.o
+    cd ./benchmarks/{{BENCHMARK}}/ && make
+    ld.lld -r $(find ./benchmarks/{{BENCHMARK}}/build/ -type f -name "*.o") -o ./build/vector_program.o
     cd ./vector_loader/ && make all vmem
 link BENCHMARK:
     # hide symbols
