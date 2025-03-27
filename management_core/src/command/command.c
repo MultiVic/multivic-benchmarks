@@ -89,3 +89,8 @@ void execute_wait_till_done_command(WaitTillDoneCommand command,
         uart_printf("status_set");
     }
 }
+
+void execute_print_command(PrintCommand *command, ExecutionSettings *settings) {
+    uart_printf("%s",command->message);
+
+}

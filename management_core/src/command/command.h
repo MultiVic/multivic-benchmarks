@@ -29,5 +29,6 @@ void execute_mem_command(MemCommand *command, ExecutionSettings *settings);
 void execute_wait_command(WaitCommand command, ExecutionSettings *settings);
 void execute_wait_till_done_command(WaitTillDoneCommand command,
                                     ExecutionSettings *settings);
+void execute_print_command(PrintCommand *command, ExecutionSettings *settings);
 
 #endif // COMMAND_H
