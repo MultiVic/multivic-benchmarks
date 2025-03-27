@@ -24,7 +24,7 @@ typedef struct {
  * @param command The command to be executed.
  * @param settings The settings used to execute the command.
  */
-void execute_command(Command *command, ExecutionSettings *settings);
+void execute_command(Command command, ExecutionSettings *settings);
 void execute_mem_command(MemCommand *command, ExecutionSettings *settings);
 void execute_wait_command(WaitCommand command, ExecutionSettings *settings);
 void execute_wait_till_done_command(WaitTillDoneCommand command,

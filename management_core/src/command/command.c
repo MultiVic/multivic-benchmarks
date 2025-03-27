@@ -11,12 +11,21 @@ static uint32_t vicuna_status_address(uint32_t core_id,
            settings->vicuna_status_offset;
 }
 
-void execute_command(Command *command, ExecutionSettings *settings) {
-    switch (command->type) {
+void execute_command(Command command, ExecutionSettings *settings) {
+    switch (command.type) {
     case MEM:
-        execute_mem_command(command->command.mem, settings);
+        execute_mem_command(command.command.mem, settings);
+        break;
     case WAIT:
-        execute_wait_command(command->command.wait, settings);
+        execute_wait_command(command.command.wait, settings);
+        break;
+    case WAIT_TILL_DONE:
+        execute_wait_till_done_command(command.command.wait_till_done,
+                                       settings);
+        break;
+    case PRINT:
+        execute_print_command(command.command.print, settings);
+        break;
     }
 }
 void execute_mem_command(MemCommand *command, ExecutionSettings *settings) {
@@ -91,6 +100,5 @@ void execute_wait_till_done_command(WaitTillDoneCommand command,
 }
 
 void execute_print_command(PrintCommand *command, ExecutionSettings *settings) {
-    uart_printf("%s",command->message);
-
+    uart_printf("%s", command->message);
 }
