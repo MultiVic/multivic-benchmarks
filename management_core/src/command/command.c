@@ -9,6 +9,9 @@ static timer_t timer;
 static uint64_t timer_start;
 static uint64_t timer_stop;
 
+// TODO:
+// still missing are status_set_ready, status_get and status_asseart.
+
 static uint32_t vicuna_status_address(uint32_t core_id,
                                       ExecutionSettings *settings) {
     return settings->vicuna_data_start +
