@@ -3,6 +3,11 @@
 #include "../lib/dma.h"
 #include "../lib/uart.h"
 #include <stdint.h>
+#include "../lib/timer.h"
+
+static timer_t timer;
+static uint64_t timer_start;
+static uint64_t timer_stop;
 
 static uint32_t vicuna_status_address(uint32_t core_id,
                                       ExecutionSettings *settings) {
@@ -25,6 +30,18 @@ void execute_command(Command command, ExecutionSettings *settings) {
         break;
     case PRINT:
         execute_print_command(command.command.print, settings);
+        break;
+    case RESET_TIMER:
+        execute_reset_timer(settings);
+        break;
+    case START_TIMER:
+        execute_start_timer(settings);
+        break;
+    case STOP_TIMER:
+        execute_stop_timer(settings);
+        break;
+    case PRINT_TIMER:
+        execute_print_timer(settings);
         break;
     }
 }
@@ -77,8 +94,8 @@ void execute_wait_till_done_command(WaitTillDoneCommand command,
                                     ExecutionSettings *settings) {
     volatile struct VicunaStatus status;
     MemCommand mem_command = {
-        .source_address = (uint32_t)&status,
-        .target_address = vicuna_status_address(command.core, settings),
+        .target_address = (uint32_t)&status,
+        .source_address = vicuna_status_address(command.core, settings),
         .size = sizeof(struct VicunaStatus),
         .target_bus = 1,
         .source_bus = 1,
@@ -101,4 +118,22 @@ void execute_wait_till_done_command(WaitTillDoneCommand command,
 
 void execute_print_command(PrintCommand *command, ExecutionSettings *settings) {
     uart_printf("%s", command->message);
+}
+
+void execute_reset_timer(ExecutionSettings *settings) {
+    timer = TIMER_FROM_BASE_ADDR(TIMER_BASE);
+    timer_reset(timer);
+    timer_tick_params_t params = {.increment = 1, .prescale = 1};
+    timer_set_tick_params(timer, 0, params);
+}
+
+void execute_start_timer(ExecutionSettings *settings) {
+    timer_counter_read(timer,0,&timer_start);
+}
+void execute_stop_timer(ExecutionSettings *settings) {
+    timer_counter_read(timer,0,&timer_stop);
+}
+
+void execute_print_timer(ExecutionSettings *settings) {
+    uart_printf("cycles between start and stop:%llu\n",timer_stop-timer_start);
 }

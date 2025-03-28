@@ -30,5 +30,9 @@ void execute_wait_command(WaitCommand command, ExecutionSettings *settings);
 void execute_wait_till_done_command(WaitTillDoneCommand command,
                                     ExecutionSettings *settings);
 void execute_print_command(PrintCommand *command, ExecutionSettings *settings);
+void execute_reset_timer(ExecutionSettings *settings);
+void execute_start_timer(ExecutionSettings *settings);
+void execute_stop_timer(ExecutionSettings *settings);
+void execute_print_timer(ExecutionSettings *settings);
 
 #endif // COMMAND_H
