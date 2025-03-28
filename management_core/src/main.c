@@ -22,29 +22,41 @@ int main(void) {
     vicuna0_status.entry_function = (EntryFunction)&entry -
                                     (uint32_t)&load_start_text_vector +
                                     (uint32_t)&VECTOR_PROGRAM_OFFSET;
+
+    ExecutionSettings execution_settings = {
+        .dma_adress = DMA_FROM_BASE_ADDR(DMA_BASE),
+        .debug_over_uart = 0,
+        .vicuna_instr_start = 0x00200000,
+        .vicuna_data_start = 0x00300000,
+        .vicuna_data_offset = 0x00200000,
+        .vicuna_instr_offset = 0x00200000,
+        .vicuna_status_offset = STATUS0_OFFSET};
+
     MemCommand command_get_status = {
         .source_address = (uint32_t)&vicuna0_status,
         .source_bus = 1,
         .target_address = (uint32_t)vicuna0_status0_pos,
         .target_bus = 1,
         .size = sizeof(struct VicunaStatus)};
-    ExecutionSettings execution_settings = {.dma_adress =
-                                                DMA_FROM_BASE_ADDR(DMA_BASE)};
+
     MemCommand command_load_instr = {.source_address =
-                                         (uint32_t)&load_start_text_vector,
-                                     .source_bus = 1,
-                                     .target_address = 0x201000,
-                                     .target_bus = 1,
-                                     .size = (uint32_t)&load_size_text_vector};
+        (uint32_t)&load_start_text_vector,
+        .source_bus = 1,
+        .target_address = 0x201000,
+        .target_bus = 1,
+        .size = (uint32_t)&load_size_text_vector};
 
     PrintCommand print_test = {.message = "test\n"};
+
+    WaitTillDoneCommand wait_command = {.core = 0, .target_status = 1};
     Command commands[] = {
-        {.type = MEM, .command = {.mem = &command_get_status}},
         {.type = MEM, .command = {.mem = &command_load_instr}},
+        {.type = MEM, .command = {.mem = &command_get_status}},
+        {.type = WAIT_TILL_DONE, .command = {.wait_till_done = wait_command}},
         {.type = PRINT, .command = {.print = &print_test}}};
 
-    for(int i = 0; i<3;i++) {
-        execute_command(commands[i],&execution_settings);
+    for (int i = 0; i < 4; i++) {
+        execute_command(commands[i], &execution_settings);
     }
 
     while (1) {
