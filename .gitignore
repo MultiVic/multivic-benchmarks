@@ -1,3 +1,5 @@
-build/*
+build
 *.asm
 *.elf
+management_core/src/command/command_provider.c
+__pycache__
