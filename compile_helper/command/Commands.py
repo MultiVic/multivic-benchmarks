@@ -83,7 +83,7 @@ def create_command_provider(output_path: str, commands: list, sections: list, sy
         command_declarations.append(command.toCCode(name))
 
     script_dir = os.path.dirname(os.path.abspath(__file__))
-    template_path = os.path.join(script_dir, "command_provider.c")
+    template_path = os.path.join(script_dir, "template.c")
 
     try:
         with open(template_path, "r", encoding="utf-8") as file:
