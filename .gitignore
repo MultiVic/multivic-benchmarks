@@ -3,3 +3,5 @@ build
 *.elf
 management_core/src/command/command_provider.c
 __pycache__
+/lld_link.ld
+.envrc
