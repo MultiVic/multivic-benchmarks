@@ -1,11 +1,11 @@
-import os
 import sys
 sys.path.append("../../compile_helper/command")
 sys.path.append("../../compile_helper/")
 sys.path.append("../../compile_helper/linker")
-import subprocess
-import Commands
 import Section
+import Commands
+import subprocess
+import os
 
 program_dir = "./program"
 custom_env = os.environ.copy()
@@ -29,8 +29,12 @@ for i in range(1):
         print("Uniting the object files into one large one failed")
 
     # compact
-    section = Section.Section(f"vicuna_text_{i}", f"*vector_program_{i}.o(.text)", 0x10)
-    commands.append(Commands.MemCommand(section, Commands.Core(0).getTextAddress(), 0, 0, 0))
+    section = Section.Section(
+        f"vicuna_text_{i}", f"*vector_program_{i}.o(.text)", 0x10)
+
+    commands.append(Commands.PrintCommand("test-4"))
+    commands.append(Commands.MemCommand(section, Commands.Core(
+        0).getTextAddress(), 0, Commands.BUS_XBAR, Commands.BUS_XBAR))
     commands.append(Commands.WaitCommand(10))
     commands.append(Commands.PrintCommand("test-5"))
     sections.append(section)

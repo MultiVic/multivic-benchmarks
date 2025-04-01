@@ -3,6 +3,8 @@ import Section
 import sys
 sys.path.append("../linker/")
 
+BUS_DDR = 0
+BUS_XBAR = 1
 
 class Core:
     def __init__(self,core_id):
@@ -35,21 +37,16 @@ class MemCommand:
             self.source_address = source
 
     def toCList(self, name) -> str:
-        return f"""
-            {{ .type = MEM,
-            .command.mem = &{name}
-        }}
-        """.strip()
+        return f"""{{ .type = MEM, .command.mem = &{name} }}"""
 
     def toCCode(self, name) -> str:
         return f"""
-            static MemCommand {name};
-            {name}.source_address = (uint32_t){self.source_address};
-            {name}.source_bus = {self.source_bus};
-            {name}.target_address = (uint32_t){self.target_address};
-            {name}.target_bus = {self.target_bus};
-            {name}.size = {self.size};
-        """.strip()
+    static MemCommand {name};
+    {name}.source_address = (uint32_t){self.source_address};
+    {name}.source_bus = {self.source_bus};
+    {name}.target_address = (uint32_t){self.target_address};
+    {name}.target_bus = {self.target_bus};
+    {name}.size = {self.size};"""
 
 
 class WaitCommand:
@@ -57,11 +54,7 @@ class WaitCommand:
         self.duration = duration
 
     def toCList(self, name) -> str:
-        return f"""
-            {{ .type = WAIT,
-            .command.wait.duration = {self.duration}
-        }}
-        """.strip()
+        return f"""{{ .type = WAIT, .command.wait.duration = {self.duration} }}"""
 
     def toCCode(self, name) -> str:
         return ""
@@ -72,17 +65,12 @@ class PrintCommand:
         self.message = message
 
     def toCList(self, name) -> str:
-        return f"""
-                {{ .type = PRINT,
-                .command.print = &{name}
-        }}
-        """.strip()
+        return f"""{{ .type = PRINT, .command.print = &{name} }}"""
 
     def toCCode(self, name) -> str:
         return f"""
-            static PrintCommand {name};
-            {name}.message = "{self.message}";
-        """.strip()
+    static PrintCommand {name};
+    {name}.message = "{self.message}";"""
 
 
 class WaitTillDoneCommand:
@@ -90,25 +78,49 @@ class WaitTillDoneCommand:
         self.core = core
         self.target_status = target_status
 
+    def toCList(self, name) -> str:
+        return f"""{{ .type = WAIT_TILL_DONE, .command.wait_till_done = {{ .core = {self.core}, .target_status = {self.target_status} }} }}"""
 
-def generateCFunction(commands: list, function_name: str) -> str:
-    commands_code = ",\n        ".join(
-        [cmd.toCCode() for i, cmd in enumerate(commands)])
-    return f"""
-    Command* {function_name}() {{
-        static Command commands[] = {{
-            {commands_code}
-        }};
-        return commands;
-    }}
-    """.strip()
+    def toCCode(self, name) -> str:
+        return ""
+
+
+class ResetTimeCommand:
+    def toCList(self, name) -> str:
+        return "{{ .type = RESET_TIMER }}"
+
+    def toCCode(self, name) -> str:
+        return ""
+
+
+class StartTimerCommand:
+    def toCList(self, name) -> str:
+        return "{{ .type = START_TIMER }}"
+
+    def toCCode(self, name) -> str:
+        return ""
+
+
+class StopTimerCommand:
+    def toCList(self, name) -> str:
+        return "{{ .type = STOP_TIMER }}"
+
+    def toCCode(self, name) -> str:
+        return ""
+
+
+class PrintTimerCommand:
+    def toCList(self, name) -> str:
+        return "{{ .type = PRINT_TIMER }}"
+
+    def toCCode(self, name) -> str:
+        return ""
 
 
 def create_command_provider(output_path: str, commands: list, sections: list, symbols: list):
     extern_declarations = []
     command_declarations = []
     command_list = []
-    size = len(commands)
     for section in sections:
         extern_declarations.append(section.toExternDeclaration())
 
@@ -128,7 +140,7 @@ def create_command_provider(output_path: str, commands: list, sections: list, sy
             content = file.read()
 
         modified_content = content.replace("/*EXTERN*/", "\n".join(
-            extern_declarations)).replace("/*COMMANDS*/", "\n".join(command_declarations)).replace("/*COMMAND_LIST*/", ",\n".join(command_list)).replace("/*SIZE*/", str(len(commands)))
+            extern_declarations)).replace("/*COMMANDS*/", "\n".join(command_declarations)).replace("/*COMMAND_LIST*/", ",\n        ".join(command_list)).replace("/*SIZE*/", str(len(commands)))
 
         with open(output_path, 'w', encoding='utf-8') as file:
             file.write(modified_content)
