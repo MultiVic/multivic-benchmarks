@@ -4,6 +4,16 @@ import sys
 sys.path.append("../linker/")
 
 
+class Core:
+    def __init__(self,core_id):
+        self.core_id=core_id
+
+    def getTextAddress(self):
+        return 0x00200000 * (self.core_id+1) + 0x1000
+
+    def getDataAddress(self):
+        return self.getTextAddress() + 0x00100000
+
 class StatusReadyCommand:
     def __init__(self, jump_addrs):
         self.jump_addrs = jump_addrs
@@ -24,14 +34,14 @@ class MemCommand:
         else:
             self.source_address = source
 
-    def toCList(self,name) -> str:
+    def toCList(self, name) -> str:
         return f"""
             {{ .type = MEM,
             .command.mem = &{name}
         }}
-        """
+        """.strip()
 
-    def toCCode(self,name) -> str:
+    def toCCode(self, name) -> str:
         return f"""
             static MemCommand {name};
             {name}.source_address = (uint32_t){self.source_address};
@@ -45,6 +55,34 @@ class MemCommand:
 class WaitCommand:
     def __init__(self, duration):
         self.duration = duration
+
+    def toCList(self, name) -> str:
+        return f"""
+            {{ .type = WAIT,
+            .command.wait.duration = {self.duration}
+        }}
+        """.strip()
+
+    def toCCode(self, name) -> str:
+        return ""
+
+
+class PrintCommand:
+    def __init__(self, message):
+        self.message = message
+
+    def toCList(self, name) -> str:
+        return f"""
+                {{ .type = PRINT,
+                .command.print = &{name}
+        }}
+        """.strip()
+
+    def toCCode(self, name) -> str:
+        return f"""
+            static PrintCommand {name};
+            {name}.message = "{self.message}";
+        """.strip()
 
 
 class WaitTillDoneCommand:
@@ -70,7 +108,7 @@ def create_command_provider(output_path: str, commands: list, sections: list, sy
     extern_declarations = []
     command_declarations = []
     command_list = []
-    size = commands.__len__
+    size = len(commands)
     for section in sections:
         extern_declarations.append(section.toExternDeclaration())
 
@@ -90,7 +128,7 @@ def create_command_provider(output_path: str, commands: list, sections: list, sy
             content = file.read()
 
         modified_content = content.replace("/*EXTERN*/", "\n".join(
-            extern_declarations)).replace("/*COMMANDS*/", ",\n".join(command_declarations)).replace("/*COMMAND_LIST*/", ",\n".join(command_list)).replace("/*SIZE*/", str(len(commands)))
+            extern_declarations)).replace("/*COMMANDS*/", "\n".join(command_declarations)).replace("/*COMMAND_LIST*/", ",\n".join(command_list)).replace("/*SIZE*/", str(len(commands)))
 
         with open(output_path, 'w', encoding='utf-8') as file:
             file.write(modified_content)

@@ -30,7 +30,9 @@ for i in range(1):
 
     # compact
     section = Section.Section(f"vicuna_text_{i}", f"*vector_program_{i}.o(.text)", 0x10)
-    commands.append(Commands.MemCommand(section, 0, 0, 0, 0))
+    commands.append(Commands.MemCommand(section, Commands.Core(0).getTextAddress(), 0, 0, 0))
+    commands.append(Commands.WaitCommand(10))
+    commands.append(Commands.PrintCommand("test-5"))
     sections.append(section)
 # print(Commands.generateCFunction(commands,"provider"))
 Commands.create_command_provider(
