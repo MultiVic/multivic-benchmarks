@@ -16,6 +16,12 @@ class Core:
     def getDataAddress(self):
         return self.getTextAddress() + 0x00100000
 
+    def getTextBaseAddress(self):
+        return 0x00200000  * (self.core_id+1)
+
+    def getDataBaseAddress(self):
+        return 0x200000 * (self.core_id+1) + 0x100000
+
 class StatusReadyCommand:
     def __init__(self, jump_addrs):
         self.jump_addrs = jump_addrs
@@ -47,6 +53,29 @@ class MemCommand:
     {name}.target_address = (uint32_t){self.target_address};
     {name}.target_bus = {self.target_bus};
     {name}.size = {self.size};"""
+
+class SetStatusCommand:
+    def __init__(self,core,entry_symbol,section,status_man,status_vic):
+        self.core = core
+        self.entry_symbol = entry_symbol
+        self.section = section
+        self.status_man = status_man
+        self.status_vic = status_vic
+
+    def toCList(self,name) -> str:
+        return f"""{{ .type = MEM, .command.mem = &{name} }}"""
+    
+
+    def toCCode(self, name) -> str:
+        return f"""
+    static struct VicunaStatus {name}_vicuna_status = {{0,{self.status_man},{self.status_vic} }};
+    {name}_vicuna_status.entry_function = (EntryFunction)&{self.entry_symbol}- (uint32_t)&{self.section.getStartSymbol()} + (uint32_t)&VECTOR_PROGRAM_OFFSET;
+    static MemCommand {name};
+    {name}.source_address = (uint32_t)&{name}_vicuna_status;
+    {name}.source_bus = 1;
+    {name}.target_address = (uint32_t){Core(self.core).getDataBaseAddress()} + STATUS0_OFFSET;
+    {name}.target_bus = 1;
+    {name}.size = sizeof(struct VicunaStatus);"""
 
 
 class WaitCommand:
@@ -125,7 +154,7 @@ def create_command_provider(output_path: str, commands: list, sections: list, sy
         extern_declarations.append(section.toExternDeclaration())
 
     for symbol in symbols:
-        extern_declarations.append(section.toExternDeclaration())
+        extern_declarations.append(f"extern const uint32_t {symbol};")
 
     for i, command in enumerate(commands):
         name = f"command_{i}"
