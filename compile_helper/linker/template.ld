@@ -71,4 +71,3 @@ SECTIONS_VICUNA
     } > stack
 }
 
-

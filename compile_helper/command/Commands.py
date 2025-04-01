@@ -24,18 +24,21 @@ class MemCommand:
         else:
             self.source_address = source
 
-    def toCCode(self) -> str:
+    def toCList(self,name) -> str:
         return f"""
-        {{
-            .type = MEM,
-            .command.mem = &((MemCommand){{
-                .source_address = (uint32_t){self.source_address},
-                .source_bus = {self.source_bus},
-                .target_address = (uint32_t){self.target_address},
-                .target_bus = {self.target_bus},
-                .size = {self.size}
-            }})
+            {{ .type = MEM,
+            .command.mem = &{name}
         }}
+        """
+
+    def toCCode(self,name) -> str:
+        return f"""
+            static MemCommand {name};
+            {name}.source_address = (uint32_t){self.source_address};
+            {name}.source_bus = {self.source_bus};
+            {name}.target_address = (uint32_t){self.target_address};
+            {name}.target_bus = {self.target_bus};
+            {name}.size = {self.size};
         """.strip()
 
 
@@ -65,6 +68,7 @@ def generateCFunction(commands: list, function_name: str) -> str:
 
 def create_command_provider(output_path: str, commands: list, sections: list, symbols: list):
     extern_declarations = []
+    command_declarations = []
     command_list = []
     size = commands.__len__
     for section in sections:
@@ -73,8 +77,10 @@ def create_command_provider(output_path: str, commands: list, sections: list, sy
     for symbol in symbols:
         extern_declarations.append(section.toExternDeclaration())
 
-    for command in commands:
-        command_list.append(command.toCCode())
+    for i, command in enumerate(commands):
+        name = f"command_{i}"
+        command_list.append(command.toCList(name))
+        command_declarations.append(command.toCCode(name))
 
     script_dir = os.path.dirname(os.path.abspath(__file__))
     template_path = os.path.join(script_dir, "command_provider.c")
@@ -84,7 +90,7 @@ def create_command_provider(output_path: str, commands: list, sections: list, sy
             content = file.read()
 
         modified_content = content.replace("/*EXTERN*/", "\n".join(
-            extern_declarations)).replace("/*COMMAND_LIST*/", ",\n".join(command_list)).replace("/*SIZE*/", str(len(commands)))
+            extern_declarations)).replace("/*COMMANDS*/", ",\n".join(command_declarations)).replace("/*COMMAND_LIST*/", ",\n".join(command_list)).replace("/*SIZE*/", str(len(commands)))
 
         with open(output_path, 'w', encoding='utf-8') as file:
             file.write(modified_content)

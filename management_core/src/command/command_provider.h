@@ -1,6 +1,4 @@
-#include "command_declarations.h"
+#include "command.h"
+#include <stdint.h>
 
-extern Command *COMMAND = {START_VICUNA_0_1};
-extern Command* getCommands() {
-    return 0;
-}
+extern Command* getCommands(uint32_t* size,ExecutionSettings *settings);

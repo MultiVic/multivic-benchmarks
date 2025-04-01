@@ -1,29 +1,43 @@
-import subprocess
 import os
 import sys
 sys.path.append("../../compile_helper/command")
 sys.path.append("../../compile_helper/")
 sys.path.append("../../compile_helper/linker")
+import subprocess
 import Commands
 import Section
-programs = []
 
 program_dir = "./program"
 custom_env = os.environ.copy()
 
-result_clean = subprocess.run(["make", "clean"], cwd=program_dir,env=custom_env)
+result_clean = subprocess.run(
+    ["make", "clean"], cwd=program_dir, env=custom_env)
 commands = []
 sections = []
-for i in range(5):
-    custom_env["ADDITION_VALUE"]=str(i);
-    custom_env["BUILD_NAME"]=f"{i}";
-    result = subprocess.run("make", cwd=program_dir,env=custom_env)
-    commands.append(Commands.MemCommand(0,0,0,0,0))
-    sections.append(Section.Section(".test-name",".source(.text)",0x10))
-print(Commands.generateCFunction(commands,"provider"))
-Section.modifyLdFile("./build/link.ld",sections)
+for i in range(1):
+    # generate object files
+    custom_env["ADDITION_VALUE"] = str(i)
+    custom_env["BUILD_NAME"] = f"{i}"
+    result_make = subprocess.run("make", cwd=program_dir, env=custom_env)
+    if result_make.returncode != 0:
+        print("Make failed")
+
+    # unite object files
+    unite_cmd = f"ld.lld -r $(find ./program/build/{i} -type f -name \"*.o\") -o ./build/vector_program_{i}.o"
+    result_unite = subprocess.run(["sh", "-c", unite_cmd])
+    if result_unite.returncode != 0:
+        print("Uniting the object files into one large one failed")
+
+    # compact
+    section = Section.Section(f"vicuna_text_{i}", f"*vector_program_{i}.o(.text)", 0x10)
+    commands.append(Commands.MemCommand(section, 0, 0, 0, 0))
+    sections.append(section)
+# print(Commands.generateCFunction(commands,"provider"))
+Commands.create_command_provider(
+    "./build/command_provider.c", commands, sections, [])
+Section.modifyLdFile("./build/lld_link.ld", sections)
 
 
 # create load_instructions
 #    -> create spin lock
-# create abstraction for auto loader 
+# create abstraction for auto loader
