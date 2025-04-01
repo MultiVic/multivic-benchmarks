@@ -87,7 +87,7 @@ class WaitTillDoneCommand:
 
 class ResetTimeCommand:
     def toCList(self, name) -> str:
-        return "{{ .type = RESET_TIMER }}"
+        return "{ .type = RESET_TIMER }"
 
     def toCCode(self, name) -> str:
         return ""
@@ -95,7 +95,7 @@ class ResetTimeCommand:
 
 class StartTimerCommand:
     def toCList(self, name) -> str:
-        return "{{ .type = START_TIMER }}"
+        return "{ .type = START_TIMER }"
 
     def toCCode(self, name) -> str:
         return ""
@@ -103,7 +103,7 @@ class StartTimerCommand:
 
 class StopTimerCommand:
     def toCList(self, name) -> str:
-        return "{{ .type = STOP_TIMER }}"
+        return "{ .type = STOP_TIMER }"
 
     def toCCode(self, name) -> str:
         return ""
@@ -111,7 +111,7 @@ class StopTimerCommand:
 
 class PrintTimerCommand:
     def toCList(self, name) -> str:
-        return "{{ .type = PRINT_TIMER }}"
+        return "{ .type = PRINT_TIMER }"
 
     def toCCode(self, name) -> str:
         return ""

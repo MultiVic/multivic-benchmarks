@@ -127,16 +127,23 @@ void execute_reset_timer(ExecutionSettings *settings) {
     timer = TIMER_FROM_BASE_ADDR(TIMER_BASE);
     timer_reset(timer);
     timer_tick_params_t params = {.increment = 1, .prescale = 1};
+
     timer_set_tick_params(timer, 0, params);
+    timer_counter_set_enabled(timer, 0, true);
+
 }
 
 void execute_start_timer(ExecutionSettings *settings) {
     timer_counter_read(timer,0,&timer_start);
+
 }
 void execute_stop_timer(ExecutionSettings *settings) {
     timer_counter_read(timer,0,&timer_stop);
 }
 
 void execute_print_timer(ExecutionSettings *settings) {
-    uart_printf("cycles between start and stop:%llu\n",timer_stop-timer_start);
+    uint32_t high = (uint32_t)((timer_stop - timer_start) >> 32);
+    uint32_t low = (uint32_t)(timer_stop - timer_start);
+    uart_printf("High part: %u, Low part: %u\n", high, low);
+    //uart_printf("cycles between start and stop:%llu\n",timer_stop-timer_start);
 }

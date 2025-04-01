@@ -31,13 +31,17 @@ for i in range(1):
     # compact
     section = Section.Section(
         f"vicuna_text_{i}", f"*vector_program_{i}.o(.text)", 0x10)
+    sections.append(section)
 
-    commands.append(Commands.PrintCommand("test-4"))
+    commands.append(Commands.PrintCommand("test-4\\n"))
+    commands.append(Commands.ResetTimeCommand())
+    commands.append(Commands.StartTimerCommand())
     commands.append(Commands.MemCommand(section, Commands.Core(
         0).getTextAddress(), 0, Commands.BUS_XBAR, Commands.BUS_XBAR))
     commands.append(Commands.WaitCommand(10))
-    commands.append(Commands.PrintCommand("test-5"))
-    sections.append(section)
+    commands.append(Commands.PrintCommand("test-5\\n"))
+    commands.append(Commands.StopTimerCommand())
+    commands.append(Commands.PrintTimerCommand())
 # print(Commands.generateCFunction(commands,"provider"))
 Commands.create_command_provider(
     "./build/command_provider.c", commands, sections, [])
