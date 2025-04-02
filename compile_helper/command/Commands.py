@@ -1,7 +1,7 @@
-import os
-import Section
 import sys
 sys.path.append("../linker/")
+import os
+import Section
 
 BUS_DDR = 0
 BUS_XBAR = 1
