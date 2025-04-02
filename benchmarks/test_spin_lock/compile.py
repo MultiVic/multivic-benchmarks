@@ -3,7 +3,7 @@ sys.path.append("../../compile_helper/command")
 sys.path.append("../../compile_helper/")
 sys.path.append("../../compile_helper/linker")
 import Section
-import Commands
+import Commands as C
 import subprocess
 import ObjectFile
 import os
@@ -28,30 +28,32 @@ if result_make.returncode != 0:
 # unite object files
 object_file = ObjectFile.ObjectFile(program_name, program_name)
 new_entry = object_file.globalize_and_rename("entry")
+new_data = object_file.globalize_and_rename("data")
 symbols.append(new_entry)
+symbols.append(new_data)
 
 # Create Sections
 section = Section.Section(
     f"vicuna_text_{program_name}", f"*vector_program_{program_name}.o(.text)", 0x10)
 sections.append(section)
-
-# Create commands
-commands.append(Commands.ResetTimeCommand())
-# size can be left empty if copying a whole section
-commands.append(Commands.MemCommand(section, Commands.Core(
-    core_id).getTextAddress(), 0, Commands.BUS_XBAR, Commands.BUS_XBAR))
+# Create commandsk
 core_0_status_management = 1
 core_0_status_vicuna = 0
-commands.append(Commands.SetStatusCommand(core_id, new_entry,
-                section, core_0_status_management, core_0_status_vicuna))
-core_0_status_vicuna != core_0_status_vicuna
-commands.append(Commands.StartTimerCommand())
+commands.extend([C.ResetTimeCommand(),
+                 C.MemCommand(section, C.Core(
+                     core_id).getTextAddress(), 0, C.BUS_XBAR, C.BUS_XBAR),
+                 C.SetStatusCommand(core_id, new_entry,
+                                    section, core_0_status_management, core_0_status_vicuna),
 
-commands.append(Commands.WaitTillDoneCommand(core_id, 1))
-commands.append(Commands.StopTimerCommand())
-commands.append(Commands.PrintTimerCommand())
+                 C.StartTimerCommand(),
+                 C.WaitTillDoneCommand(core_id, 1),
+                 C.StopTimerCommand(),
+                 C.PrintTimerCommand(),
+                 ])
+core_0_status_vicuna != core_0_status_vicuna
+# size can be left empty if copying a whole section
 
 # Create command provider and linkerscript
-Commands.create_command_provider(
+C.create_command_provider(
     "./build/command_provider.c", commands, sections, symbols)
 Section.modifyLdFile("./build/lld_link.ld", sections)

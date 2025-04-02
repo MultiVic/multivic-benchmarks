@@ -4,16 +4,15 @@ start_prefix = "load_start_"
 
 
 class Section:
-    def __init__(self, section_name, source_section, virtual_address):
+    def __init__(self, section_name, source_section):
         self.section_name = section_name
         self.source_section = source_section
-        self.virtual_address = virtual_address
 
     def toLinkerCode(self) -> str:
         return f"""
 .{self.section_name} : {{ KEEP({self.source_section}) }} >ram
     {self.getStartSymbol()} = LOADADDR(.{self.section_name});
-    {self.getEndSymbol()}   = LOADADDR(.{self.section_name}) + SIZEOF(.{self.section_name});
+    {self.getEndSymbol()}  = LOADADDR(.{self.section_name}) + SIZEOF(.{self.section_name});
         """.strip()
 
     def getStartSymbol(self) -> str:
