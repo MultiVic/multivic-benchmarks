@@ -25,10 +25,10 @@ typedef struct {
  * @param settings The settings used to execute the command.
  */
 void execute_command(Command command, ExecutionSettings *settings);
+
 void execute_mem_command(MemCommand *command, ExecutionSettings *settings);
 void execute_wait_command(WaitCommand command, ExecutionSettings *settings);
-void execute_wait_till_done_command(WaitTillDoneCommand command,
-                                    ExecutionSettings *settings);
+void execute_wait_till_done_command(WaitTillDoneCommand command, ExecutionSettings *settings);
 void execute_print_command(PrintCommand *command, ExecutionSettings *settings);
 void execute_reset_timer(ExecutionSettings *settings);
 void execute_start_timer(ExecutionSettings *settings);

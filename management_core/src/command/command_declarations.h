@@ -1,10 +1,7 @@
+#ifndef COMMAND_DECLARATIONS_H
+#define COMMAND_DECLARATIONS_H
 
-// what does status need to do?
-// Communicate
 typedef enum {
-    STATUS_SET_READY,
-    STATUS_GET, // TODO: do we need this?
-    STATUS_ASSERT,
     WAIT,
     WAIT_TILL_DONE,
     MEM,
@@ -38,15 +35,16 @@ typedef struct {
     unsigned core : 16;
     unsigned target_status : 1;
 } WaitTillDoneCommand;
-// --- End Command Struct Declarations ---
 
 typedef struct {
     char *message;
 } PrintCommand;
+
 typedef struct {
     unsigned start: 32;
     unsigned size: 32;
 } RandomDataCommand;
+// --- End Command Struct Declarations ---
 
 typedef union {
     StatusReadyCommand status_ready;
@@ -62,9 +60,4 @@ typedef struct {
     CommandUnion command;
 } Command;
 
-// erster Befehl MEM um von einem zu anderen Position
-// - Startadresse
-// - Zieladresse
-// - Größe
-// - Source_bus
-// - Target_bus
+#endif // COMMAND_DECLARATIONS_H
