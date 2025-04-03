@@ -1,33 +1,42 @@
 import subprocess
+import glob
+
+OBJCOPY = "riscv32-unknown-elf-objcopy"
 
 class ObjectFile:
     def __init__(self, source_dir, name):
         self.source_dir = source_dir
         self.name = name
-        unite_cmd = f"ld.lld -r $(find ./program/build/{self.source_dir} -type f -name \"*.o\") -o ./build/vector_program_{self.name}.o"
-        result_unite = subprocess.run(["sh", "-c", unite_cmd])
+
+        # Find object files
+        object_files = glob.glob(f"./program/build/{self.source_dir}/**/*.o", recursive=True)
+        if not object_files:
+            print("No object files found")
+            exit(1)
+
+        # Uniting object files
+        output_file = f"./build/vector_program_{self.name}.o"
+        unite_cmd = ["ld.lld", "-r"] + object_files + ["-o", output_file]
+        result_unite = subprocess.run(unite_cmd)
         if result_unite.returncode != 0:
             print("Uniting the object files into one large one failed")
             exit(1)
-        result_hide_symbols = subprocess.run(
-            ["sh", "-c", f"riscv32-unknown-elf-objcopy --localize-hidden ./build/vector_program_{self.name}.o"])
+
+        # Hiding symbols
+        result_hide_symbols = subprocess.run([OBJCOPY, "--localize-hidden", output_file])
         if result_hide_symbols.returncode != 0:
-            print(f"hiding symbols failed for vector_program_{self.name}.o")
+            print(f"Hiding symbols failed for {output_file}")
             exit(1)
 
     def globalize_symbol(self, symbol_name):
-        result = subprocess.run(
-            ["sh", "-c", f"riscv32-unknown-elf-objcopy --globalize-symbol={symbol_name} build/vector_program_{self.name}.o"])
+        result = subprocess.run([OBJCOPY, f"--globalize-symbol={symbol_name}", f"build/vector_program_{self.name}.o"])
         if result.returncode != 0:
-            print(
-                f"globalizing {symbol_name} for vector_program_{self.name}.o failed")
+            print(f"Globalizing {symbol_name} for vector_program_{self.name}.o failed")
 
     def rename_symbol(self, old_name, new_name):
-        result = subprocess.run(
-            ["sh", "-c", f"riscv32-unknown-elf-objcopy --redefine-sym {old_name}={new_name} build/vector_program_{self.name}.o"])
+        result = subprocess.run([OBJCOPY, "--redefine-sym", f"{old_name}={new_name}", f"build/vector_program_{self.name}.o"])
         if result.returncode != 0:
-            print(
-                f"renaming {old_name} for vector_program_{self.name}.o failed")
+            print(f"Renaming {old_name} for vector_program_{self.name}.o failed")
             exit(1)
 
     def globalize_and_rename(self, symbol_name):
