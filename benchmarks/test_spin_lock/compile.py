@@ -32,7 +32,7 @@ symbols.append(new_entry)
 
 # Create Sections
 section = Section.Section(
-    f"vicuna_text_{program_name}", f"*vector_program_{program_name}.o(.text)", 0x10)
+    f"vicuna_text_{program_name}", f"*vector_program_{program_name}.o(.text)")
 sections.append(section)
 # Create commandsk
 core_0_status_management = 1
@@ -41,7 +41,7 @@ commands.extend([C.ResetTimeCommand(),
                  C.MemCommand(section, C.Core(
                      core_id).getTextAddress(), 0, C.BUS_XBAR, C.BUS_XBAR),
                  C.SetStatusCommand(core_id, new_entry,
-                                    section, core_0_status_management, core_0_status_vicuna),
+                                    section),
 
                  C.StartTimerCommand(),
                  C.WaitTillDoneCommand(core_id, 1),

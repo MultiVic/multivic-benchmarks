@@ -60,5 +60,4 @@ dis_vector:
 clean:
     cd ./management_core/ && make clean
     cd ./vector_loader/ && make clean
-    cd ./benchmarks/*/ && make clean
     rm -r ./build/* 
