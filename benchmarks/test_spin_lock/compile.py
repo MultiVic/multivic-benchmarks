@@ -28,9 +28,7 @@ if result_make.returncode != 0:
 # unite object files
 object_file = ObjectFile.ObjectFile(program_name, program_name)
 new_entry = object_file.globalize_and_rename("entry")
-new_data = object_file.globalize_and_rename("data")
 symbols.append(new_entry)
-symbols.append(new_data)
 
 # Create Sections
 section = Section.Section(

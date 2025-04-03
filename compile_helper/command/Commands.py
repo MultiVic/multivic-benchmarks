@@ -6,9 +6,10 @@ import Section
 BUS_DDR = 0
 BUS_XBAR = 1
 
+
 class Core:
-    def __init__(self,core_id):
-        self.core_id=core_id
+    def __init__(self, core_id):
+        self.core_id = core_id
 
     def getTextAddress(self):
         return 0x00200000 * (self.core_id+1) + 0x1000
@@ -17,10 +18,26 @@ class Core:
         return self.getTextAddress() + 0x00100000
 
     def getTextBaseAddress(self):
-        return 0x00200000  * (self.core_id+1)
+        return 0x00200000 * (self.core_id+1)
 
     def getDataBaseAddress(self):
         return 0x200000 * (self.core_id+1) + 0x100000
+
+
+class DataDec:
+    def __init__(self, name, type, length):
+        self.name = name
+        self.type = type
+        self.length = length
+
+    def toCDec(self):
+        return f"static {self.type} {self.name}[{self.length}]"
+
+class VicunaData:
+    def __init__(self, symbol_name,core_id,section):
+        self.symbol_name = symbol_name
+        self.core_id = core_id
+
 
 class StatusReadyCommand:
     def __init__(self, jump_addrs):
@@ -28,19 +45,31 @@ class StatusReadyCommand:
 
 
 class MemCommand:
-    def __init__(self, source, target, size, source_bus, target_bus):
-        self.source = source
-        self.target = target
-        # TODO: is target address always = target?
-        self.target_address = target
+    def __init__(self, source, target, size=None, source_bus=None, target_bus=None):
         self.size = size
-        self.source_bus = source_bus
-        self.target_bus = target_bus
+
+        if isinstance(target, DataDec):
+            self.target_address = f"(uint32_t)&{source.name}"
+            self.size = f"{source.length} * sizeof({source.type})"
+            self.target_bus = BUS_XBAR
+        if isinstance(target, VicunaData):
+            self.target_address = f""
+            self.target_bus = BUS_XBAR
+        else:
+            self.target_address = target
+            self.target_bus = target_bus
+
         if isinstance(source, Section.Section):
             self.source_address = f"(uint32_t)&{source.getStartSymbol()}"
             self.size = f"(uint32_t)&{source.getEndSymbol()} - (uint32_t)&{source.getStartSymbol()}"
+            self.source_bus = BUS_XBAR
+        elif isinstance(source, DataDec):
+            self.source_address = f"(uint32_t)&{source.name}"
+            self.size = f"{source.length} * sizeof({source.type})"
+            self.source_bus = BUS_XBAR
         else:
             self.source_address = source
+            self.source_bus = source_bus
 
     def toCList(self, name) -> str:
         return f"""{{ .type = MEM, .command.mem = &{name} }}"""
@@ -54,17 +83,17 @@ class MemCommand:
     {name}.target_bus = {self.target_bus};
     {name}.size = {self.size};"""
 
+
 class SetStatusCommand:
-    def __init__(self,core,entry_symbol,section,status_man,status_vic):
+    def __init__(self, core, entry_symbol, section):
         self.core = core
         self.entry_symbol = entry_symbol
         self.section = section
-        self.status_man = status_man
-        self.status_vic = status_vic
+        self.status_man = 1
+        self.status_vic = 0
 
-    def toCList(self,name) -> str:
+    def toCList(self, name) -> str:
         return f"""{{ .type = MEM, .command.mem = &{name} }}"""
-    
 
     def toCCode(self, name) -> str:
         return f"""
@@ -154,7 +183,10 @@ def create_command_provider(output_path: str, commands: list, sections: list, sy
         extern_declarations.append(section.toExternDeclaration())
 
     for symbol in symbols:
-        extern_declarations.append(f"extern const uint32_t {symbol};")
+        if isinstance(symbol, DataDec):
+            extern_declarations.append(symbol.toCDec())
+        else:
+            extern_declarations.append(f"extern const uint32_t {symbol};")
 
     for i, command in enumerate(commands):
         name = f"command_{i}"

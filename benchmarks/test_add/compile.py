@@ -3,10 +3,11 @@ sys.path.append("../../compile_helper/command")
 sys.path.append("../../compile_helper/")
 sys.path.append("../../compile_helper/linker")
 import Section
-import Commands
+import Commands as C
 import subprocess
 import ObjectFile
 import os
+from itertools import product
 
 program_dir = "./program"
 custom_env = os.environ.copy()
@@ -25,33 +26,57 @@ result_make = subprocess.run("make", cwd=program_dir, env=custom_env)
 if result_make.returncode != 0:
     print("Make failed")
 
-# unite object files
+########### Object File manipulation ########### 
 object_file = ObjectFile.ObjectFile(program_name, program_name)
-new_entry = object_file.globalize_and_rename("entry")
-symbols.append(new_entry)
+# entries:
+entry_final = object_file.globalize_and_rename("entry_final")
+data1 = object_file.globalize_and_rename("data1")
+data2 = object_file.globalize_and_rename("data2")
+symbols.extend([entry_final,data1,data2])
+entries = [[None] * 2 for _ in range(2)]
+for core_id, entry_id in product(range(2), range(2)):
+    entry = object_file.globalize_and_rename(f"entryV{core_id}_{entry_id}")
+    entries[core_id][entry_id] = entry
+    symbols.append(entry)
 
+
+object_file1 = ObjectFile.ObjectFile(program_name, "1")
+# entries:
+data3 = object_file1.globalize_and_rename("data1")
+data4 = object_file1.globalize_and_rename("data2")
 # Create Sections
 section = Section.Section(
-    f"vicuna_text_{program_name}", f"*vector_program_{program_name}.o(.text)", 0x10)
+    f"vicuna_text_{program_name}", f"*vector_program_{program_name}.o(.text)")
 sections.append(section)
 
-# Create commands
-commands.append(Commands.ResetTimeCommand())
-# size can be left empty if copying a whole section
-commands.append(Commands.MemCommand(section, Commands.Core(
-    core_id).getTextAddress(), 0, Commands.BUS_XBAR, Commands.BUS_XBAR))
-core_0_status_management = 1
-core_0_status_vicuna = 0
-commands.append(Commands.SetStatusCommand(core_id, new_entry,
-                section, core_0_status_management, core_0_status_vicuna))
-core_0_status_vicuna != core_0_status_vicuna
-commands.append(Commands.StartTimerCommand())
+section = Section.Section(
+    f"vicuna_text_1", f"*vector_program_1.o(.text)")
+sections.append(section)
+########### Setup Commands ########### 
+commands.extend([C.ResetTimeCommand(),
+                 # for both cores
+                 C.MemCommand(section, C.Core(
+                     0).getTextAddress(), 0, C.BUS_XBAR, C.BUS_XBAR),
+                 C.MemCommand(section, C.Core(
+                     1).getTextAddress(), 0, C.BUS_XBAR, C.BUS_XBAR),
+                 C.StartTimerCommand(),
+                 ])
 
-commands.append(Commands.WaitTillDoneCommand(core_id, 1))
-commands.append(Commands.StopTimerCommand())
-commands.append(Commands.PrintTimerCommand())
+# We start of by copying "A" and "D" into data1 of the cores as their init values.
+commands.extend([C.ResetTimeCommand(),
+                 C.MemCommand(section, C.Core(
+                     core_id).getTextAddress(), 0, C.BUS_XBAR, C.BUS_XBAR),
+                 C.SetStatusCommand(core_id, entry_final,
+                                    section),
+
+                 C.StartTimerCommand(),
+                 C.WaitTillDoneCommand(core_id, 1),
+                 C.StopTimerCommand(),
+                 C.PrintTimerCommand(),
+                 ])
+# size can be left empty if copying a whole section
 
 # Create command provider and linkerscript
-Commands.create_command_provider(
+C.create_command_provider(
     "./build/command_provider.c", commands, sections, symbols)
 Section.modifyLdFile("./build/lld_link.ld", sections)
