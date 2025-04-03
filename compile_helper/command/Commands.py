@@ -1,7 +1,7 @@
 import sys
 sys.path.append("../linker/")
-import os
 import Section
+import os
 
 BUS_DDR = 0
 BUS_XBAR = 1
@@ -31,10 +31,11 @@ class DataDec:
         self.length = length
 
     def toCDec(self):
-        return f"static {self.type} {self.name}[{self.length}]"
+        return f"static {self.type} {self.name}[{self.length}];"
+
 
 class VicunaData:
-    def __init__(self, symbol_name,core_id,section):
+    def __init__(self, symbol_name, core_id, section):
         self.symbol_name = symbol_name
         self.core_id = core_id
 
@@ -49,10 +50,10 @@ class MemCommand:
         self.size = size
 
         if isinstance(target, DataDec):
-            self.target_address = f"(uint32_t)&{source.name}"
-            self.size = f"{source.length} * sizeof({source.type})"
+            self.target_address = f"(uint32_t)&{target.name}"
+            self.size = f"{target.length} * sizeof({target.type})"
             self.target_bus = BUS_XBAR
-        if isinstance(target, VicunaData):
+        elif isinstance(target, VicunaData):
             self.target_address = f""
             self.target_bus = BUS_XBAR
         else:
@@ -107,6 +108,20 @@ class SetStatusCommand:
     {name}.size = sizeof(struct VicunaStatus);"""
 
 
+class RandomDataCommand:
+    def __init__(self, data):
+        self.data = data
+
+    def toCList(self, name):
+        return f"""{{ .type = RANDOM_DATA, .command.random = &{name} }}"""
+
+    def toCCode(self, name):
+        return f"""
+    static RandomDataCommand {name};
+    {name}.start = (uint32_t)&{self.data.name};
+    {name}.size = {self.data.length} * sizeof({self.data.type});"""
+
+
 class WaitCommand:
     def __init__(self, duration):
         self.duration = duration
@@ -132,7 +147,7 @@ class PrintCommand:
 
 
 class WaitTillDoneCommand:
-    def __init__(self, core, target_status):
+    def __init__(self, core, target_status=1):
         self.core = core
         self.target_status = target_status
 
