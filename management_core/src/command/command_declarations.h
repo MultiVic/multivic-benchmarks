@@ -12,7 +12,8 @@ typedef enum {
     START_TIMER,
     STOP_TIMER,
     PRINT_TIMER,
-    PRINT
+    PRINT,
+    RANDOM_DATA
 } CommandType;
 
 // --- Begin Command Struct Declarations ---
@@ -42,6 +43,10 @@ typedef struct {
 typedef struct {
     char *message;
 } PrintCommand;
+typedef struct {
+    unsigned start: 32;
+    unsigned size: 32;
+} RandomDataCommand;
 
 typedef union {
     StatusReadyCommand status_ready;
@@ -49,6 +54,7 @@ typedef union {
     WaitCommand wait;
     WaitTillDoneCommand wait_till_done;
     PrintCommand* print;
+    RandomDataCommand* random;
 } CommandUnion;
 
 typedef struct {

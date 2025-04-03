@@ -34,5 +34,6 @@ void execute_reset_timer(ExecutionSettings *settings);
 void execute_start_timer(ExecutionSettings *settings);
 void execute_stop_timer(ExecutionSettings *settings);
 void execute_print_timer(ExecutionSettings *settings);
+void execute_random_command(RandomDataCommand *command,ExecutionSettings *settings);
 
 #endif // COMMAND_H

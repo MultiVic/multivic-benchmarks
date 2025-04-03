@@ -19,6 +19,11 @@ static uint32_t vicuna_status_address(uint32_t core_id,
            settings->vicuna_status_offset;
 }
 
+static uint32_t prng_state = 123456789;
+static uint32_t pseudo_random() {
+    prng_state = prng_state * 1664525 + 1013904223;
+    return prng_state;
+}
 void execute_command(Command command, ExecutionSettings *settings) {
     switch (command.type) {
     case MEM:
@@ -45,6 +50,9 @@ void execute_command(Command command, ExecutionSettings *settings) {
         break;
     case PRINT_TIMER:
         execute_print_timer(settings);
+        break;
+    case RANDOM_DATA:
+        execute_random_command(command.command.random,settings);
         break;
     }
 }
@@ -147,3 +155,11 @@ void execute_print_timer(ExecutionSettings *settings) {
     uart_printf("High part: %u, Low part: %u\n", high, low);
     //uart_printf("cycles between start and stop:%llu\n",timer_stop-timer_start);
 }
+
+void execute_random_command(RandomDataCommand *command,ExecutionSettings *settings) {
+    uint8_t *ptr = (uint8_t *)command->start;
+    for (unsigned i = 0; i < command->size; i++) {
+        ptr[i] = (uint8_t)pseudo_random();
+    }
+}
+
