@@ -12,7 +12,7 @@ Command *getCommands(uint32_t *size,ExecutionSettings *settings) {
     dma_set_memory_range(DMA_FROM_BASE_ADDR(DMA_BASE), 0x00100000, 0x10000);
     static ExecutionSettings execution_settings = {
         .dma_adress = DMA_FROM_BASE_ADDR(DMA_BASE),
-        .debug_over_uart = 0,
+        .debug_over_uart = /*DEBUG*/,
         .vicuna_instr_start = 0x00200000,
         .vicuna_data_start = 0x00300000,
         .vicuna_data_offset = 0x00200000,

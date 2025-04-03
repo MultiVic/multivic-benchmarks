@@ -215,8 +215,9 @@ def create_command_provider(output_path: str, commands: list, sections: list, sy
         with open(template_path, "r", encoding="utf-8") as file:
             content = file.read()
 
+            debug = 1 if os.getenv("DEBUG") else 0
         modified_content = content.replace("/*EXTERN*/", "\n".join(
-            extern_declarations)).replace("/*COMMANDS*/", "\n".join(command_declarations)).replace("/*COMMAND_LIST*/", ",\n        ".join(command_list)).replace("/*SIZE*/", str(len(commands)))
+            extern_declarations)).replace("/*COMMANDS*/", "\n".join(command_declarations)).replace("/*COMMAND_LIST*/", ",\n        ".join(command_list)).replace("/*SIZE*/", str(len(commands))).replace("/*DEBUG*/", str(debug))
 
         with open(output_path, 'w', encoding='utf-8') as file:
             file.write(modified_content)
