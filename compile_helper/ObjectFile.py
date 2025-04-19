@@ -1,5 +1,6 @@
 import subprocess
 import glob
+import os
 
 OBJCOPY = "riscv32-unknown-elf-objcopy"
 
@@ -14,9 +15,12 @@ class ObjectFile:
             print("No object files found")
             exit(1)
 
+        # Ensure build directory exists
+        os.makedirs("./build", exist_ok=True)
+
         # Uniting object files
         output_file = f"./build/vector_program_{self.name}.o"
-        unite_cmd = ["ld.lld", "-r"] + object_files + ["-o", output_file]
+        unite_cmd = ["ld.lld-19", "-r"] + object_files + ["-o", output_file]
         result_unite = subprocess.run(unite_cmd)
         if result_unite.returncode != 0:
             print("Uniting the object files into one large one failed")

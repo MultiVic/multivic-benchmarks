@@ -9,7 +9,7 @@ compile BENCHMARK:
     cp ./benchmarks/{{BENCHMARK}}/build/*.o ./build
     # compile rest
     cd ./management_core/ && make
-    ld.lld -r $(find ./management_core/build/ -type f -name "*.o") -o ./build/management_core.o
+    ld.lld-19 -r $(find ./management_core/build/ -type f -name "*.o") -o ./build/management_core.o
     cd ./vector_loader/ && make all vmem
     ./change_vma.sh
     clang-19 -target riscv32 -march=rv32imv -mabi=ilp32 -static -mcmodel=medany -fuse-ld=lld -Wno-unused-command-line-argument -g3 -fvisibility=hidden -nostdlib -nostartfiles -Wall -T lld_link.ld ./build/*.o -o build/out.elf
