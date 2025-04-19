@@ -7,7 +7,7 @@ OUTPUT_ARCH(riscv)
 MEMORY
 {
     /* 60 KiB should be enough for anybody... */
-    rom         : ORIGIN = 0x00000000, LENGTH = 0x10000 /* 64 KiB  */
+    rom         : ORIGIN = 0x00000000, LENGTH = 0x4000 /* 16 KiB  */
     ram         : ORIGIN = 0x00100000, LENGTH = 0xFF /* 255 B */
     stack       : ORIGIN = 0x0010E000, LENGTH = 0x2000 /* 8 KiB */
 }

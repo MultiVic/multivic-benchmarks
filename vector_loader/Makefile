@@ -68,7 +68,7 @@ $(BUILD_DIR)/%.o: $(SRC_DIR)/%.S
 # workaround (requires srecord):
 # note: start address must be reset manually because it is lost in bin file
 vmem: $(BIN)
-	srec_cat $^ -binary -crop 0x000000 0x010000                   -byte-swap 4 -o $(BUILD_DIR)/rom.vmem -vmem
+	srec_cat $^ -binary -crop 0x000000 0x004000                   -byte-swap 4 -o $(BUILD_DIR)/rom.vmem -vmem
 	srec_cat $^ -binary -crop 0x100000 0x110000 -offset -0x100000 -byte-swap 4 -o $(BUILD_DIR)/ram.vmem -vmem
 $(BUILD_DIR)/%.bin: $(BUILD_DIR)/%.elf
 	$(RISCV_OBCP) -O binary $^ $@
