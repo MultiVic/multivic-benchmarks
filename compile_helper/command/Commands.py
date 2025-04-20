@@ -46,11 +46,14 @@ class StatusReadyCommand:
 
 
 class MemCommand:
-    def __init__(self, source, target, size=None, source_bus=None, target_bus=None):
+    def __init__(self, source, target, size=None, source_bus=None, target_bus=None, source_offset=None, target_offset=None):
         self.size = size
 
         if isinstance(target, DataDec):
-            self.target_address = f"(uint32_t)&{target.name}"
+            if target_offset is not None:
+                self.target_address = f"(uint32_t)&{target.name}[{target_offset}]"
+            else:
+                self.target_address = f"(uint32_t)&{target.name}"
             self.size = f"{target.length} * sizeof({target.type})"
             self.target_bus = BUS_XBAR
         elif isinstance(target, VicunaData):
@@ -65,7 +68,10 @@ class MemCommand:
             self.size = f"(uint32_t)&{source.getEndSymbol()} - (uint32_t)&{source.getStartSymbol()}"
             self.source_bus = BUS_XBAR
         elif isinstance(source, DataDec):
-            self.source_address = f"(uint32_t)&{source.name}"
+            if source_offset is not None:
+                self.source_address = f"(uint32_t)&{source.name}[{source_offset}]"
+            else:
+                self.source_address = f"(uint32_t)&{source.name}"
             self.size = f"{source.length} * sizeof({source.type})"
             self.source_bus = BUS_XBAR
         else:
@@ -144,6 +150,7 @@ class PrintCommand:
         return f"""
     static PrintCommand {name};
     {name}.message = "{self.message}";"""
+
 
 
 class WaitTillDoneCommand:
