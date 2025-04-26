@@ -52,8 +52,12 @@ void execute_command(Command command, ExecutionSettings *settings) {
     case RANDOM_DATA:
         execute_random_command(command.command.random, settings);
         break;
+    case PRINT_ARRAY:
+        execute_print_array_command(command.command.print_array, settings);
+        break;
     }
 }
+
 void execute_mem_command(MemCommand *command, ExecutionSettings *settings) {
 
     if (settings->debug_over_uart) {
@@ -135,7 +139,7 @@ void execute_wait_till_done_command(WaitTillDoneCommand command,
 }
 
 void execute_print_command(PrintCommand *command, ExecutionSettings *settings) {
-    uart_printf("%s", command->message);
+    uart_printf("%s\n", command->message);
 }
 
 void execute_reset_timer(ExecutionSettings *settings) {
@@ -167,4 +171,36 @@ void execute_random_command(RandomDataCommand *command,
     for (unsigned i = 0; i < command->size; i++) {
         ptr[i] = (uint8_t)pseudo_random();
     }
+}
+
+void execute_print_array_command(PrintArrayCommand *command, ExecutionSettings *settings) {
+    int8_t *array = command->array_ptr;
+    unsigned size = command->size;
+    unsigned width = command->width;
+    
+    if (width == 0) {
+        // Print as a single-row array
+        width = size;  // All elements in one row
+    }
+    
+    uart_printf("Array [%u]: {\n", size);
+    for (unsigned i = 0; i < size; i++) {
+        // Add indentation at the start of each row
+        if (i % width == 0) {
+            uart_printf("  ");
+        }
+        
+        uart_printf("%d", array[i]);
+        
+        // Add comma if not the last element
+        if (i < size - 1) {
+            uart_printf(", ");
+        }
+        
+        // Add a line break at the end of each row or for the last element
+        if ((i + 1) % width == 0 || i == size - 1) {
+            uart_printf("\n");
+        }
+    }
+    uart_printf("}\n");
 }

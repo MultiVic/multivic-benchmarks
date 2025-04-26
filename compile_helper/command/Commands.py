@@ -197,6 +197,24 @@ class PrintTimerCommand:
         return ""
 
 
+class PrintArrayCommand:
+    def __init__(self, array_ptr, size, offset=0, width=0):
+        self.array_ptr = array_ptr
+        self.size = size
+        self.width = width  # Width of the matrix (elements per row)
+        self.offset = offset
+
+    def toCList(self, name) -> str:
+        return f"""{{ .type = PRINT_ARRAY, .command.print_array = &{name} }}"""
+
+    def toCCode(self, name) -> str:
+        return f"""
+    static PrintArrayCommand {name};
+    {name}.array_ptr = (int8_t*)&{self.array_ptr}[{self.offset}];
+    {name}.size = {self.size};
+    {name}.width = {self.width};"""
+
+
 def create_command_provider(output_path: str, commands: list, sections: list, symbols: list):
     extern_declarations = []
     command_declarations = []

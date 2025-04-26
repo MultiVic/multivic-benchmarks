@@ -1,5 +1,6 @@
 #ifndef COMMAND_DECLARATIONS_H
 #define COMMAND_DECLARATIONS_H
+#include <stdint.h>
 
 typedef enum {
     WAIT,
@@ -10,7 +11,8 @@ typedef enum {
     STOP_TIMER,
     PRINT_TIMER,
     PRINT,
-    RANDOM_DATA
+    RANDOM_DATA,
+    PRINT_ARRAY
 } CommandType;
 
 // --- Begin Command Struct Declarations ---
@@ -44,6 +46,12 @@ typedef struct {
     unsigned start: 32;
     unsigned size: 32;
 } RandomDataCommand;
+
+typedef struct {
+    int8_t* array_ptr;
+    unsigned size: 32;
+    unsigned width: 32;  // Width of the matrix (elements per row)
+} PrintArrayCommand;
 // --- End Command Struct Declarations ---
 
 typedef union {
@@ -53,6 +61,7 @@ typedef union {
     WaitTillDoneCommand wait_till_done;
     PrintCommand* print;
     RandomDataCommand* random;
+    PrintArrayCommand* print_array;
 } CommandUnion;
 
 typedef struct {
