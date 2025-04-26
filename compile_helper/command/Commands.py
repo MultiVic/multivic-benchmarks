@@ -78,6 +78,9 @@ class MemCommand:
             self.source_address = source
             self.source_bus = source_bus
 
+        if size is not None and size != 0:
+            self.size = size
+
     def toCList(self, name) -> str:
         return f"""{{ .type = MEM, .command.mem = &{name} }}"""
 
