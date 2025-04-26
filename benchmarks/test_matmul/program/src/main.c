@@ -19,7 +19,7 @@ void matmult(int8_t row_a[], int8_t bl_b[], int8_t row_c[]) {
     for (int j = 0; j < BLOCK_WIDTH; j++) { // Column of block B
         // Check if row of C is stored, if so start loading the next row of A
 
-        int8_t sum = 0;                
+        vint8m1_t sum_vec = __riscv_vmv_v_x_i8m1(0, 1);          
         size_t vl_max = __riscv_vsetvlmax_e8m1();
         for (int k = 0; k < MATRIX_SIZE; k += vl_max) {
             // Set vector length
@@ -36,15 +36,11 @@ void matmult(int8_t row_a[], int8_t bl_b[], int8_t row_c[]) {
             
             // Sum the products
             // Using reduction
-            vint8m1_t zero_vec = __riscv_vmv_v_x_i8m1(0, 1);
-            vint8m1_t sum_vec = __riscv_vredsum_vs_i8m1_i8m1(prod, zero_vec, vl);
-            
-            // Add to total sum
-            sum += __riscv_vmv_x_s_i8m1_i8(sum_vec);
+            sum_vec = __riscv_vredsum_vs_i8m1_i8m1(prod, sum_vec, vl);
         }
 
         // Store the result
-        row_c[j] = sum;
+        row_c[j] = __riscv_vmv_x_s_i8m1_i8(sum_vec);
     }
 }
 
