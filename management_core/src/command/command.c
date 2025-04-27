@@ -9,8 +9,12 @@ static timer_t timer;
 static uint64_t timer_start;
 static uint64_t timer_stop;
 
+// Static buffer for the RANDOM_DMA_FILL command
+#define RANDOM_DMA_BUFFER_SIZE 256
+static uint8_t random_dma_buffer[RANDOM_DMA_BUFFER_SIZE];
+
 static uint32_t vicuna_status_address(uint32_t core_id,
-                                      ExecutionSettings *settings) {
+                                     ExecutionSettings *settings) {
     return settings->vicuna_data_start +
            settings->vicuna_data_offset * core_id +
            settings->vicuna_status_offset;
@@ -55,13 +59,16 @@ void execute_command(Command command, ExecutionSettings *settings) {
     case PRINT_ARRAY:
         execute_print_array_command(command.command.print_array, settings);
         break;
-    }
+   case RANDOM_DMA_FILL:
+       execute_random_dma_fill_command(command.command.random_dma_fill, settings);
+       break;
+   }
 }
 
 void execute_mem_command(MemCommand *command, ExecutionSettings *settings) {
 
     if (settings->debug_over_uart) {
-        uart_printf("Mem Command:\n\tsource:%u\ntarget:%u\n\tsize:%u\n",
+        uart_printf("Mem Command:\n\tsource:%u\n\ttarget:%u\n\tsize:%u\n",
                     command->source_address, command->target_address,
                     command->size);
     }
@@ -86,6 +93,11 @@ void execute_mem_command(MemCommand *command, ExecutionSettings *settings) {
         .chunk_size = command->size,
         .total_size = command->size,
         .width = kDmaTransWidth4Byte};
+
+    if (settings->debug_over_uart) {
+        uart_printf("\tsource bus: %u\n\ttarget bus: %u\n", transaction.source.asid,
+            transaction.destination.asid);
+    }
 
     dma_configure(dma, transaction);
     dma_start(dma, kDmaCopyOpcode);
@@ -203,4 +215,68 @@ void execute_print_array_command(PrintArrayCommand *command, ExecutionSettings *
         }
     }
     uart_printf("}\n");
+}
+
+void execute_random_dma_fill_command(RandomDmaFillCommand *command,
+                                     ExecutionSettings *settings) {
+    if (settings->debug_over_uart) {
+        uart_printf("Random DMA Fill Command:\n\ttarget:%u\n\tsize:%u\n",
+                    command->target_address, command->total_size);
+    }
+
+    // 1. Fill the static buffer with random data
+    for (unsigned i = 0; i < RANDOM_DMA_BUFFER_SIZE; i++) {
+        random_dma_buffer[i] = (uint8_t)pseudo_random();
+    }
+
+    dma_t dma = DMA_FROM_BASE_ADDR(settings->dma_adress);
+    uint32_t current_target_address = command->target_address;
+    uint32_t remaining_total_size = command->total_size;
+
+    // 2. Perform DMA transfers
+    while (remaining_total_size > 0) {
+        uint32_t current_chunk_size = (remaining_total_size >= RANDOM_DMA_BUFFER_SIZE)
+                                        ? RANDOM_DMA_BUFFER_SIZE
+                                        : remaining_total_size;
+
+        dma_transaction_address_t source = {
+            .address = (uint32_t)random_dma_buffer,
+            .asid = kCrossbar // Assuming local buffer is accessible via crossbar
+        };
+
+        dma_transaction_address_t target = {
+            .address = current_target_address,
+            .asid = kMainMemory // Target is main memory
+        };
+
+        dma_transaction_t transaction = {
+            .source = source,
+            .destination = target,
+            .src_config = {.wrap = false, .increment = false}, // Read from buffer start
+            .dst_config = {.wrap = false, .increment = true}, // Write sequentially
+            .chunk_size = current_chunk_size, // Transfer full buffer or remainder
+            .total_size = current_chunk_size,
+            .width = kDmaTransWidth4Byte // Use 4-byte width as specified
+        };
+
+        if (settings->debug_over_uart) {
+            uart_printf("\tStarting DMA chunk: target=%u, size=%u\n",
+                        current_target_address, current_chunk_size);
+        }
+
+        dma_configure(dma, transaction);
+        dma_start(dma, kDmaCopyOpcode);
+        dma_poll_status(dma, kDmaStatusDone);
+
+        if (settings->debug_over_uart) {
+            uart_printf("\tDMA chunk complete.\n");
+        }
+
+        current_target_address += current_chunk_size;
+        remaining_total_size -= current_chunk_size;
+    }
+
+    if (settings->debug_over_uart) {
+        uart_printf("Random DMA Fill complete.\n");
+    }
 }

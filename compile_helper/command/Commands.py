@@ -218,6 +218,21 @@ class PrintArrayCommand:
     {name}.width = {self.width};"""
 
 
+class RandomDmaFillCommand:
+   def __init__(self, target_address, total_size):
+       self.target_address = target_address
+       self.total_size = total_size
+
+   def toCList(self, name) -> str:
+       return f"""{{ .type = RANDOM_DMA_FILL, .command.random_dma_fill = &{name} }}"""
+
+   def toCCode(self, name) -> str:
+       return f"""
+   static RandomDmaFillCommand {name};
+   {name}.target_address = {self.target_address};
+   {name}.total_size = {self.total_size};"""
+
+
 def create_command_provider(output_path: str, commands: list, sections: list, symbols: list):
     extern_declarations = []
     command_declarations = []

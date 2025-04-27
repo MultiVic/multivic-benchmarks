@@ -12,7 +12,8 @@ typedef enum {
     PRINT_TIMER,
     PRINT,
     RANDOM_DATA,
-    PRINT_ARRAY
+    PRINT_ARRAY,
+    RANDOM_DMA_FILL
 } CommandType;
 
 // --- Begin Command Struct Declarations ---
@@ -52,6 +53,11 @@ typedef struct {
     unsigned size: 32;
     unsigned width: 32;  // Width of the matrix (elements per row)
 } PrintArrayCommand;
+
+typedef struct {
+    uint32_t target_address; // Start address in main memory
+    uint32_t total_size;     // Total size to fill in bytes
+} RandomDmaFillCommand;
 // --- End Command Struct Declarations ---
 
 typedef union {
@@ -62,6 +68,7 @@ typedef union {
     PrintCommand* print;
     RandomDataCommand* random;
     PrintArrayCommand* print_array;
+    RandomDmaFillCommand* random_dma_fill;
 } CommandUnion;
 
 typedef struct {
