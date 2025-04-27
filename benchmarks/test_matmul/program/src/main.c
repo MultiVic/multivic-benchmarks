@@ -3,8 +3,8 @@
 #include <stdbool.h>
 #include <common.h>
 
-#define MATRIX_SIZE 8
-#define BLOCK_WIDTH 4
+#define MATRIX_SIZE 1024
+#define BLOCK_WIDTH 256
 
 #define row_a1 0x100200
 #define row_a2 (row_a1 + MATRIX_SIZE)

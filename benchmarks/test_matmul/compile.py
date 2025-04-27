@@ -33,8 +33,8 @@ symbols.append(entry_working_on_1)
 entry_working_on_2 = object_file.globalize_and_rename("entry_working_on_2")
 symbols.append(entry_working_on_2)
 
-MATRIX_SIZE = 8
-BLOCK_WIDTH = 4
+MATRIX_SIZE = 1024
+BLOCK_WIDTH = 256
 num_blocks = MATRIX_SIZE // BLOCK_WIDTH
 num_cores = 2
 
@@ -89,10 +89,18 @@ def load_row_a(row, core, buf1):
     commands.append(C.MemCommand(matrix_a_mm + (row * MATRIX_SIZE), destination, size=MATRIX_SIZE, source_bus=C.BUS_DDR, target_bus=C.BUS_XBAR))
 
 def load_block_b(block, core):
-    destination = C.Core(core).getTextBaseAddress() + block_b
-    for i in range(MATRIX_SIZE):
-        commands.append(C.MemCommand(matrix_b_mm + (i* MATRIX_SIZE + block * BLOCK_WIDTH), destination + i * BLOCK_WIDTH, size=BLOCK_WIDTH, source_bus=C.BUS_DDR, target_bus=C.BUS_XBAR))
-    
+    # Append a single BlockMemCommand with parameters calculated inline
+    commands.append(C.BlockMemCommand(
+        source_address=matrix_b_mm + block * BLOCK_WIDTH,
+        target_address=C.Core(core).getTextBaseAddress() + block_b,
+        row_size_bytes=BLOCK_WIDTH,
+        num_rows=MATRIX_SIZE,
+        source_stride=MATRIX_SIZE, # Stride in main memory (matrix B is row-major)
+        target_stride=BLOCK_WIDTH, # Stride in core memory (block is stored contiguously row-by-row)
+        source_bus=C.BUS_DDR,
+        target_bus=C.BUS_XBAR
+    ))
+
 def store_row_c(row, block, core, buf1):
     source = C.Core(core).getTextBaseAddress() + row_c1 if buf1 else C.Core(core).getTextBaseAddress() + row_c2
     commands.append(C.MemCommand(source, matrix_c_mm + (row * MATRIX_SIZE+ block * BLOCK_WIDTH), size=BLOCK_WIDTH, source_bus=C.BUS_XBAR, target_bus=C.BUS_DDR))

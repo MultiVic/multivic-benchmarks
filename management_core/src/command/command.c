@@ -62,6 +62,9 @@ void execute_command(Command command, ExecutionSettings *settings) {
    case RANDOM_DMA_FILL:
        execute_random_dma_fill_command(command.command.random_dma_fill, settings);
        break;
+   case BLOCK_MEM:
+       execute_block_mem_command(command.command.block_mem, settings);
+       break;
    }
 }
 
@@ -278,5 +281,68 @@ void execute_random_dma_fill_command(RandomDmaFillCommand *command,
 
     if (settings->debug_over_uart) {
         uart_printf("Random DMA Fill complete.\n");
+    }
+}
+
+void execute_block_mem_command(BlockMemCommand *command,
+                               ExecutionSettings *settings) {
+    if (settings->debug_over_uart) {
+        uart_printf("Block Mem Command:\n"
+                    "\tsource_addr: %u\n"
+                    "\ttarget_addr: %u\n"
+                    "\trow_size: %u\n"
+                    "\tnum_rows: %u\n"
+                    "\tsrc_stride: %u\n"
+                    "\ttgt_stride: %u\n"
+                    "\tsrc_bus: %u\n"
+                    "\ttgt_bus: %u\n",
+                    command->source_address, command->target_address,
+                    command->row_size_bytes, command->num_rows,
+                    command->source_stride, command->target_stride,
+                    command->source_bus, command->target_bus);
+    }
+
+    dma_t dma = DMA_FROM_BASE_ADDR(settings->dma_adress);
+    int source_bus_id = command->source_bus ? kCrossbar : kMainMemory;
+    int target_bus_id = command->target_bus ? kCrossbar : kMainMemory;
+
+    for (uint32_t i = 0; i < command->num_rows; ++i) {
+        uint32_t current_source_address =
+            command->source_address + i * command->source_stride;
+        uint32_t current_target_address =
+            command->target_address + i * command->target_stride;
+
+        if (settings->debug_over_uart) {
+            uart_printf("\tRow %u: src=%u, dst=%u, size=%u\n", i,
+                        current_source_address, current_target_address,
+                        command->row_size_bytes);
+        }
+
+        dma_transaction_address_t source = {.address = current_source_address,
+                                            .asid = source_bus_id};
+        dma_transaction_address_t target = {.address = current_target_address,
+                                            .asid = target_bus_id};
+
+        dma_transaction_t transaction = {
+            .source = source,
+            .destination = target,
+            .src_config = {.wrap = false, .increment = true}, // Increment within row
+            .dst_config = {.wrap = false, .increment = true}, // Increment within row
+            .chunk_size = command->row_size_bytes,
+            .total_size = command->row_size_bytes,
+            .width = kDmaTransWidth4Byte // Assuming 4-byte width is appropriate
+        };
+
+        dma_configure(dma, transaction);
+        dma_start(dma, kDmaCopyOpcode);
+        dma_poll_status(dma, kDmaStatusDone);
+
+        if (settings->debug_over_uart) {
+            uart_printf("\tRow %u complete.\n", i);
+        }
+    }
+
+    if (settings->debug_over_uart) {
+        uart_printf("Block Mem complete.\n");
     }
 }

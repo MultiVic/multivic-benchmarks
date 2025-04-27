@@ -232,6 +232,31 @@ class RandomDmaFillCommand:
    {name}.target_address = {self.target_address};
    {name}.total_size = {self.total_size};"""
 
+class BlockMemCommand:
+    def __init__(self, source_address, target_address, row_size_bytes, num_rows, source_stride, target_stride, source_bus, target_bus):
+        self.source_address = source_address
+        self.target_address = target_address
+        self.row_size_bytes = row_size_bytes
+        self.num_rows = num_rows
+        self.source_stride = source_stride
+        self.target_stride = target_stride
+        self.source_bus = source_bus
+        self.target_bus = target_bus
+
+    def toCList(self, name) -> str:
+        return f"""{{ .type = BLOCK_MEM, .command.block_mem = &{name} }}"""
+
+    def toCCode(self, name) -> str:
+        return f"""
+    static BlockMemCommand {name};
+    {name}.source_address = {self.source_address};
+    {name}.target_address = {self.target_address};
+    {name}.row_size_bytes = {self.row_size_bytes};
+    {name}.num_rows = {self.num_rows};
+    {name}.source_stride = {self.source_stride};
+    {name}.target_stride = {self.target_stride};
+    {name}.source_bus = {self.source_bus};
+    {name}.target_bus = {self.target_bus};"""
 
 def create_command_provider(output_path: str, commands: list, sections: list, symbols: list):
     extern_declarations = []

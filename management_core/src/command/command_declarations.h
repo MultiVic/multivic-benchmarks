@@ -13,7 +13,8 @@ typedef enum {
     PRINT,
     RANDOM_DATA,
     PRINT_ARRAY,
-    RANDOM_DMA_FILL
+    RANDOM_DMA_FILL,
+    BLOCK_MEM // New command type for block memory transfer
 } CommandType;
 
 // --- Begin Command Struct Declarations ---
@@ -58,6 +59,17 @@ typedef struct {
     uint32_t target_address; // Start address in main memory
     uint32_t total_size;     // Total size to fill in bytes
 } RandomDmaFillCommand;
+
+typedef struct {
+    uint32_t source_address; // Start address of the source block
+    uint32_t target_address; // Start address of the target block
+    uint32_t row_size_bytes; // Size of each row to transfer
+    uint32_t num_rows;       // Number of rows to transfer
+    uint32_t source_stride;  // Bytes between start of consecutive source rows
+    uint32_t target_stride;  // Bytes between start of consecutive target rows
+    uint8_t source_bus;      // 0 => ram, 1 => crossbar
+    uint8_t target_bus;      // 0 => ram, 1 => crossbar
+} BlockMemCommand;
 // --- End Command Struct Declarations ---
 
 typedef union {
@@ -69,6 +81,7 @@ typedef union {
     RandomDataCommand* random;
     PrintArrayCommand* print_array;
     RandomDmaFillCommand* random_dma_fill;
+    BlockMemCommand* block_mem; // Pointer for the new command
 } CommandUnion;
 
 typedef struct {
