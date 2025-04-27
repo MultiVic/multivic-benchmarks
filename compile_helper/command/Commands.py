@@ -258,6 +258,52 @@ class BlockMemCommand:
     {name}.source_bus = {self.source_bus};
     {name}.target_bus = {self.target_bus};"""
 
+# --- New MatMulManagementCommand Class ---
+class MatMulManagementCommand:
+    def __init__(self, matrix_size, block_width, num_cores,
+                 matrix_a_mm, matrix_b_mm, matrix_c_mm,
+                 row_a1_offset, row_a2_offset, block_b_offset, row_c1_offset, row_c2_offset,
+                 entry_symbol, section):
+        self.matrix_size = matrix_size
+        self.block_width = block_width
+        self.num_cores = num_cores
+        self.matrix_a_mm = matrix_a_mm
+        self.matrix_b_mm = matrix_b_mm
+        self.matrix_c_mm = matrix_c_mm
+        self.row_a1_offset = row_a1_offset
+        self.row_a2_offset = row_a2_offset
+        self.block_b_offset = block_b_offset
+        self.row_c1_offset = row_c1_offset
+        self.row_c2_offset = row_c2_offset
+        self.entry_symbol = entry_symbol
+        self.section = section # The Section object containing the entry symbol
+
+    def toCList(self, name) -> str:
+        return f"""{{ .type = MAT_MUL_MANAGEMENT, .command.mat_mul = &{name} }}"""
+
+    def toCCode(self, name) -> str:
+        # Calculate entry function offset relative to the start of the section
+        # This offset will be added to the core's instruction base address in the C handler
+        entry_function_offset_str = f"(uint32_t)&{self.entry_symbol} - (uint32_t)&{self.section.getStartSymbol()}"
+
+        # Generate C code for struct initialization
+        code = f"""
+    static MatMulManagementCommand {name};
+    {name}.matrix_size = {self.matrix_size};
+    {name}.block_width = {self.block_width};
+    {name}.num_cores = {self.num_cores};
+    {name}.matrix_a_mm = {self.matrix_a_mm};
+    {name}.matrix_b_mm = {self.matrix_b_mm};
+    {name}.matrix_c_mm = {self.matrix_c_mm};
+    {name}.row_a1_offset = {self.row_a1_offset};
+    {name}.row_a2_offset = {self.row_a2_offset};
+    {name}.block_b_offset = {self.block_b_offset};
+    {name}.row_c1_offset = {self.row_c1_offset};
+    {name}.row_c2_offset = {self.row_c2_offset};
+    {name}.entry_function_offset = {entry_function_offset_str};"""
+        return code
+
+# --- End New MatMulManagementCommand Class ---
 def create_command_provider(output_path: str, commands: list, sections: list, symbols: list):
     extern_declarations = []
     command_declarations = []

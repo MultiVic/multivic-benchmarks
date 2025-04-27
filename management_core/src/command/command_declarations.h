@@ -14,7 +14,8 @@ typedef enum {
     RANDOM_DATA,
     PRINT_ARRAY,
     RANDOM_DMA_FILL,
-    BLOCK_MEM // New command type for block memory transfer
+    BLOCK_MEM, // New command type for block memory transfer
+    MAT_MUL_MANAGEMENT // New command type for matrix multiplication management
 } CommandType;
 
 // --- Begin Command Struct Declarations ---
@@ -70,6 +71,21 @@ typedef struct {
     uint8_t source_bus;      // 0 => ram, 1 => crossbar
     uint8_t target_bus;      // 0 => ram, 1 => crossbar
 } BlockMemCommand;
+
+typedef struct {
+    uint32_t matrix_size;
+    uint32_t block_width;
+    uint32_t num_cores;
+    uint32_t matrix_a_mm; // Base address of matrix A in main memory
+    uint32_t matrix_b_mm; // Base address of matrix B in main memory
+    uint32_t matrix_c_mm; // Base address of matrix C in main memory
+    uint32_t row_a1_offset; // Offset for buffer row_a1 in core L1
+    uint32_t row_a2_offset; // Offset for buffer row_a2 in core L1
+    uint32_t block_b_offset; // Offset for buffer block_b in core L1
+    uint32_t row_c1_offset; // Offset for buffer row_c1 in core L1
+    uint32_t row_c2_offset; // Offset for buffer row_c2 in core L1
+    uint32_t entry_function_offset; // Relative offset for the entry function
+} MatMulManagementCommand;
 // --- End Command Struct Declarations ---
 
 typedef union {
@@ -82,6 +98,7 @@ typedef union {
     PrintArrayCommand* print_array;
     RandomDmaFillCommand* random_dma_fill;
     BlockMemCommand* block_mem; // Pointer for the new command
+    MatMulManagementCommand* mat_mul; // Pointer for the matrix multiplication command
 } CommandUnion;
 
 typedef struct {

@@ -3,7 +3,7 @@ sys.path.append("../../compile_helper/command")
 sys.path.append("../../compile_helper/")
 sys.path.append("../../compile_helper/linker")
 import Section
-import Commands as C
+import Commands as C # Import C for Core, MemCommand, etc. and the new MatMulManagementCommand
 import subprocess
 import ObjectFile
 import os
@@ -36,19 +36,26 @@ symbols.append(entry_working_on_2)
 MATRIX_SIZE = 1024
 BLOCK_WIDTH = 256
 num_blocks = MATRIX_SIZE // BLOCK_WIDTH
-num_cores = 2
+num_cores = 2 # Assuming 2 cores as per original logic
 
-row_a1 = 0x100200
-row_a2 = row_a1 + MATRIX_SIZE
-block_b = row_a2 + MATRIX_SIZE
-row_c1 = block_b + MATRIX_SIZE * BLOCK_WIDTH
-row_c2 = row_c1 + MATRIX_SIZE
+# matrix_c = C.DataDec("matrix_c", "int8_t", MATRIX_SIZE * MATRIX_SIZE)
+# symbols.append(matrix_c)
+# commands.append(C.RandomDataCommand(matrix_c))
 
-print(f"row_a1: {hex(row_a1)}")
-print(f"row_a2: {hex(row_a2)}")
-print(f"block_b: {hex(block_b)}")
-print(f"row_c1: {hex(row_c1)}")
-print(f"row_c2: {hex(row_c2)}")
+# Calculate offsets relative to core instruction base address
+# Use original values as offsets relative to core instruction base address
+row_a1_offset = 0x100200
+row_a2_offset = row_a1_offset + MATRIX_SIZE
+block_b_offset = row_a2_offset + MATRIX_SIZE
+row_c1_offset = block_b_offset + MATRIX_SIZE * BLOCK_WIDTH
+row_c2_offset = row_c1_offset + MATRIX_SIZE
+
+# Print offsets for verification
+print(f"row_a1_offset: {hex(row_a1_offset)}")
+print(f"row_a2_offset: {hex(row_a2_offset)}")
+print(f"block_b_offset: {hex(block_b_offset)}")
+print(f"row_c1_offset: {hex(row_c1_offset)}")
+print(f"row_c2_offset: {hex(row_c2_offset)}")
 
 # Create Sections
 section_text = Section.Section(
@@ -72,60 +79,37 @@ commands.append(C.PrintCommand("Initialized Main Memory"))
 
 ########### Setup Commands ###########
 commands.extend([C.ResetTimeCommand(),
-                 # for both cores
-                 C.MemCommand(section_text, C.Core(
-                     0).getTextAddress(), 0, C.BUS_XBAR, C.BUS_XBAR),
-                 C.MemCommand(section_text, C.Core(
-                     1).getTextAddress(), 0, C.BUS_XBAR, C.BUS_XBAR),
+                 # Load program text to both cores
+                 C.MemCommand(section_text, C.Core(0).getTextBaseAddress(), source_bus=C.BUS_XBAR, target_bus=C.BUS_XBAR), # Load section to core 0 text base
+                 C.MemCommand(section_text, C.Core(1).getTextBaseAddress(), source_bus=C.BUS_XBAR, target_bus=C.BUS_XBAR), # Load section to core 1 text base
                  C.StartTimerCommand(),
                  ])
 
-
-def wait(core_id):
-    commands.append(C.WaitTillDoneCommand(core_id))
-
-def load_row_a(row, core, buf1):
-    destination = C.Core(core).getTextBaseAddress() + row_a1 if buf1 else C.Core(core).getTextBaseAddress() + row_a2
-    commands.append(C.MemCommand(matrix_a_mm + (row * MATRIX_SIZE), destination, size=MATRIX_SIZE, source_bus=C.BUS_DDR, target_bus=C.BUS_XBAR))
-
-def load_block_b(block, core):
-    # Append a single BlockMemCommand with parameters calculated inline
-    commands.append(C.BlockMemCommand(
-        source_address=matrix_b_mm + block * BLOCK_WIDTH,
-        target_address=C.Core(core).getTextBaseAddress() + block_b,
-        row_size_bytes=BLOCK_WIDTH,
-        num_rows=MATRIX_SIZE,
-        source_stride=MATRIX_SIZE, # Stride in main memory (matrix B is row-major)
-        target_stride=BLOCK_WIDTH, # Stride in core memory (block is stored contiguously row-by-row)
-        source_bus=C.BUS_DDR,
-        target_bus=C.BUS_XBAR
-    ))
-
-def store_row_c(row, block, core, buf1):
-    source = C.Core(core).getTextBaseAddress() + row_c1 if buf1 else C.Core(core).getTextBaseAddress() + row_c2
-    commands.append(C.MemCommand(source, matrix_c_mm + (row * MATRIX_SIZE+ block * BLOCK_WIDTH), size=BLOCK_WIDTH, source_bus=C.BUS_XBAR, target_bus=C.BUS_DDR))
-        
-def run(core_id):
-    commands.append(C.SetStatusCommand(core_id, entry_working_on_1, section_text))
-
-for i in range(num_blocks//num_cores):
-    for r in range(MATRIX_SIZE):
-        for c in range(num_cores):
-            if r == 0:
-                load_block_b(i+c, c)
-            if r > 0:
-                wait(c)
-                store_row_c(r-1, i+c, c, True)
-            load_row_a(r, c, True)
-            run(c)
-    for c in range(num_cores):
-        wait(c)
-        store_row_c(MATRIX_SIZE-1, i+c, c, True)
+# Instantiate the new MatMulManagementCommand
+matmul_command = C.MatMulManagementCommand(
+    matrix_size=MATRIX_SIZE,
+    block_width=BLOCK_WIDTH,
+    num_cores=num_cores,
+    matrix_a_mm=matrix_a_mm,
+    matrix_b_mm=matrix_b_mm,
+    matrix_c_mm=matrix_c_mm,
+    row_a1_offset=row_a1_offset,
+    row_a2_offset=row_a2_offset, # Pass both offsets, C code might use them later
+    block_b_offset=block_b_offset,
+    row_c1_offset=row_c1_offset,
+    row_c2_offset=row_c2_offset, # Pass both offsets
+    entry_symbol=entry_working_on_1, # Pass the symbol name string
+    section=section_text # Pass the section object containing the symbol
+)
+commands.append(matmul_command)
 
 commands.extend([
     C.StopTimerCommand(),
     C.PrintTimerCommand(),
 ])
+
+# commands.append(C.MemCommand(matrix_c_mm, matrix_c, source_bus=C.BUS_DDR, target_bus=C.BUS_XBAR))
+# commands.append(C.PrintArrayCommand(matrix_c.name, MATRIX_SIZE*MATRIX_SIZE, width=MATRIX_SIZE))
 
 # size can be left empty if copying a whole section
 

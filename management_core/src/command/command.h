@@ -38,5 +38,6 @@ void execute_random_command(RandomDataCommand *command,ExecutionSettings *settin
 void execute_print_array_command(PrintArrayCommand *command, ExecutionSettings *settings);
 void execute_random_dma_fill_command(RandomDmaFillCommand *command, ExecutionSettings *settings);
 void execute_block_mem_command(BlockMemCommand *command, ExecutionSettings *settings);
+void execute_mat_mul_management_command(MatMulManagementCommand *command, ExecutionSettings *settings);
 
 #endif // COMMAND_H
