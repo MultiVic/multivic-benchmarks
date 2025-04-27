@@ -35,12 +35,20 @@ symbols.append(entry_working_on_2)
 
 MATRIX_SIZE = 8
 BLOCK_WIDTH = 4
+num_blocks = MATRIX_SIZE // BLOCK_WIDTH
+num_cores = 2
 
 row_a1 = 0x100200
 row_a2 = row_a1 + MATRIX_SIZE
 block_b = row_a2 + MATRIX_SIZE
 row_c1 = block_b + MATRIX_SIZE * BLOCK_WIDTH
 row_c2 = row_c1 + MATRIX_SIZE
+
+print(f"row_a1: {hex(row_a1)}")
+print(f"row_a2: {hex(row_a2)}")
+print(f"block_b: {hex(block_b)}")
+print(f"row_c1: {hex(row_c1)}")
+print(f"row_c2: {hex(row_c2)}")
 
 # Create Sections
 section_text = Section.Section(
@@ -50,16 +58,17 @@ section_data = Section.Section(
     f"vicuna_data_{program_name}", f"*vector_program_{program_name}.o(.data)")
 sections.append(section_data)
 
-# Declare Data
-matrix_a = C.DataDec("matrix_a", "uint8_t", MATRIX_SIZE * MATRIX_SIZE)
-matrix_b = C.DataDec("matrix_b", "uint8_t", MATRIX_SIZE * MATRIX_SIZE)
-matrix_c = C.DataDec("matrix_c", "uint8_t", MATRIX_SIZE * MATRIX_SIZE)
-symbols.append(matrix_a)
-symbols.append(matrix_b)
-symbols.append(matrix_c)
-commands.append(C.RandomDataCommand(matrix_a))
-commands.append(C.RandomDataCommand(matrix_b))
-commands.append(C.RandomDataCommand(matrix_c))
+commands.append(C.PrintCommand(f"Matrix Multiplication, with {MATRIX_SIZE}x{MATRIX_SIZE} matrices on {num_cores} cores"))
+
+matrix_a_mm = 0x0
+matrix_b_mm = matrix_a_mm + MATRIX_SIZE * MATRIX_SIZE
+matrix_c_mm = matrix_b_mm + MATRIX_SIZE * MATRIX_SIZE
+
+commands.append(C.RandomDmaFillCommand(matrix_a_mm, MATRIX_SIZE * MATRIX_SIZE))
+commands.append(C.RandomDmaFillCommand(matrix_b_mm, MATRIX_SIZE * MATRIX_SIZE))
+commands.append(C.RandomDmaFillCommand(matrix_c_mm, MATRIX_SIZE * MATRIX_SIZE))
+
+commands.append(C.PrintCommand("Initialized Main Memory"))
 
 ########### Setup Commands ###########
 commands.extend([C.ResetTimeCommand(),
@@ -71,34 +80,25 @@ commands.extend([C.ResetTimeCommand(),
                  C.StartTimerCommand(),
                  ])
 
-# Print Input Matrices
 
 def wait(core_id):
     commands.append(C.WaitTillDoneCommand(core_id))
 
 def load_row_a(row, core, buf1):
     destination = C.Core(core).getTextBaseAddress() + row_a1 if buf1 else C.Core(core).getTextBaseAddress() + row_a2
-    commands.append(C.MemCommand(matrix_a, destination, size=MATRIX_SIZE, source_bus=C.BUS_XBAR, target_bus=C.BUS_XBAR, source_offset=row * MATRIX_SIZE))
+    commands.append(C.MemCommand(matrix_a_mm + (row * MATRIX_SIZE), destination, size=MATRIX_SIZE, source_bus=C.BUS_DDR, target_bus=C.BUS_XBAR))
 
 def load_block_b(block, core):
     destination = C.Core(core).getTextBaseAddress() + block_b
     for i in range(MATRIX_SIZE):
-        commands.append(C.MemCommand(matrix_b, destination + i * BLOCK_WIDTH, size=BLOCK_WIDTH, source_bus=C.BUS_XBAR, target_bus=C.BUS_XBAR, source_offset=(i* MATRIX_SIZE + block * BLOCK_WIDTH)))
-
-def load_row_b(row, block, core, buf1):
-    destination = C.Core(core).getTextBaseAddress() + block_b + row * BLOCK_WIDTH
-    commands.append(C.MemCommand(matrix_b, destination, size=BLOCK_WIDTH, source_bus=C.BUS_XBAR, target_bus=C.BUS_XBAR, source_offset=row * MATRIX_SIZE + block * BLOCK_WIDTH))
+        commands.append(C.MemCommand(matrix_b_mm + (i* MATRIX_SIZE + block * BLOCK_WIDTH), destination + i * BLOCK_WIDTH, size=BLOCK_WIDTH, source_bus=C.BUS_DDR, target_bus=C.BUS_XBAR))
     
-
 def store_row_c(row, block, core, buf1):
     source = C.Core(core).getTextBaseAddress() + row_c1 if buf1 else C.Core(core).getTextBaseAddress() + row_c2
-    commands.append(C.MemCommand(source, matrix_c, size=BLOCK_WIDTH, target_bus=C.BUS_XBAR, source_bus=C.BUS_XBAR, target_offset=row * MATRIX_SIZE+ block * BLOCK_WIDTH))
+    commands.append(C.MemCommand(source, matrix_c_mm + (row * MATRIX_SIZE+ block * BLOCK_WIDTH), size=BLOCK_WIDTH, source_bus=C.BUS_XBAR, target_bus=C.BUS_DDR))
         
 def run(core_id):
     commands.append(C.SetStatusCommand(core_id, entry_working_on_1, section_text))
-
-num_blocks = MATRIX_SIZE // BLOCK_WIDTH
-num_cores = 2
 
 for i in range(num_blocks//num_cores):
     for r in range(MATRIX_SIZE):
@@ -118,6 +118,7 @@ commands.extend([
     C.StopTimerCommand(),
     C.PrintTimerCommand(),
 ])
+
 # size can be left empty if copying a whole section
 
 # Create command provider and linkerscript
