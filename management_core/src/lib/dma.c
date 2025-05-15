@@ -81,6 +81,10 @@ void dma_poll_status(const dma_t dma, dma_status_code_t flag) {
     while (1) {
         dma_status_t status;
         dma_get_status(dma, &status);
+        if (status & kDmaStatusError) {
+            uart_printf("DMA Error. Error Code %u\n", DEV_READ(dma + DMA_ERROR_CODE_REG_OFFSET));
+            break;
+        }
         if (status & flag) {
             break;
         }
