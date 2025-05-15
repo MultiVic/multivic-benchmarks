@@ -5,7 +5,7 @@ RISCV_CC         :=clang-19 --target=riscv32
 RISCV_DUMP          := llvm-objdump-19
 RISCV_OBCP          := llvm-objcopy-19
 ARCH                := rv32imzve32x
-CC_SPECIFIC_OPTIONS := -fuse-ld=lld -Wno-unused-command-line-argument -g3 -O2
+CC_SPECIFIC_OPTIONS := -fuse-ld=lld -Wno-unused-command-line-argument -g3 -O0
 LD_SCRIPT           := $(SW_DIR)lld_link.ld
 
 
