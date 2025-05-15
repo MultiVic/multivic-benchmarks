@@ -8,10 +8,12 @@ int main(void) {
     Command *commands;
     uint32_t size;
 
-    commands = getCommands(&size, &execution_settings);
+    for(int i = 0; i < 100; i++) {
+        commands = getCommands(&size, &execution_settings);
 
-    for (int i = 0; i < size; i++) {
-        execute_command(commands[i], &execution_settings);
+        for (int i = 0; i < size; i++) {
+            execute_command(commands[i], &execution_settings);
+        }    
     }
 
     while (1) {

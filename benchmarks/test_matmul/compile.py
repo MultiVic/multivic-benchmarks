@@ -78,35 +78,35 @@ commands.append(C.RandomDmaFillCommand(matrix_c_mm, MATRIX_SIZE * MATRIX_SIZE))
 commands.append(C.PrintCommand("Initialized Main Memory"))
 
 ########### Setup Commands ###########
-commands.extend([C.ResetTimeCommand(),
-                 # Load program text to both cores
-                 C.MemCommand(section_text, C.Core(0).getTextBaseAddress(), source_bus=C.BUS_XBAR, target_bus=C.BUS_XBAR), # Load section to core 0 text base
-                 C.MemCommand(section_text, C.Core(1).getTextBaseAddress(), source_bus=C.BUS_XBAR, target_bus=C.BUS_XBAR), # Load section to core 1 text base
-                 C.StartTimerCommand(),
-                 ])
+for i in range(1):
+    commands.append(C.ResetTimeCommand())
+    for j in range(num_cores):
+        # Load program text to both cores
+        commands.append(C.MemCommand(section_text, C.Core(j).getTextBaseAddress(), source_bus=C.BUS_XBAR, target_bus=C.BUS_XBAR))
+    commands.append(C.StartTimerCommand())
 
-# Instantiate the new MatMulManagementCommand
-matmul_command = C.MatMulManagementCommand(
-    matrix_size=MATRIX_SIZE,
-    block_width=BLOCK_WIDTH,
-    num_cores=num_cores,
-    matrix_a_mm=matrix_a_mm,
-    matrix_b_mm=matrix_b_mm,
-    matrix_c_mm=matrix_c_mm,
-    row_a1_offset=row_a1_offset,
-    row_a2_offset=row_a2_offset, # Pass both offsets, C code might use them later
-    block_b_offset=block_b_offset,
-    row_c1_offset=row_c1_offset,
-    row_c2_offset=row_c2_offset, # Pass both offsets
-    entry_symbol=entry_working_on_1, # Pass the symbol name string
-    section=section_text # Pass the section object containing the symbol
-)
-commands.append(matmul_command)
+    # Instantiate the new MatMulManagementCommand
+    matmul_command = C.MatMulManagementCommand(
+        matrix_size=MATRIX_SIZE,
+        block_width=BLOCK_WIDTH,
+        num_cores=num_cores,
+        matrix_a_mm=matrix_a_mm,
+        matrix_b_mm=matrix_b_mm,
+        matrix_c_mm=matrix_c_mm,
+        row_a1_offset=row_a1_offset,
+        row_a2_offset=row_a2_offset, # Pass both offsets, C code might use them later
+        block_b_offset=block_b_offset,
+        row_c1_offset=row_c1_offset,
+        row_c2_offset=row_c2_offset, # Pass both offsets
+        entry_symbol=entry_working_on_1, # Pass the symbol name string
+        section=section_text # Pass the section object containing the symbol
+    )
+    commands.append(matmul_command)
 
-commands.extend([
-    C.StopTimerCommand(),
-    C.PrintTimerCommand(),
-])
+    commands.extend([
+        C.StopTimerCommand(),
+        C.PrintTimerCommand(),
+    ])
 
 # commands.append(C.MemCommand(matrix_c_mm, matrix_c, source_bus=C.BUS_DDR, target_bus=C.BUS_XBAR))
 # commands.append(C.PrintArrayCommand(matrix_c.name, MATRIX_SIZE*MATRIX_SIZE, width=MATRIX_SIZE))
