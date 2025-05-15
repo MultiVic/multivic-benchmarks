@@ -150,7 +150,7 @@ void execute_command(Command command, ExecutionSettings *settings) {
 void execute_mem_command(MemCommand *command, ExecutionSettings *settings) {
 
     if (settings->debug_over_uart) {
-        uart_printf("Mem Command:\n\tsource:%u\n\ttarget:%u\n\tsize:%u\n",
+        uart_printf("Mem Command:\n\tsource:%x\n\ttarget:%x\n\tsize:%u\n",
                     command->source_address, command->target_address,
                     command->size);
     }
@@ -369,8 +369,8 @@ void execute_block_mem_command(BlockMemCommand *command,
                                ExecutionSettings *settings) {
     if (settings->debug_over_uart) {
         uart_printf("Block Mem Command:\n"
-                    "\tsource_addr: %u\n"
-                    "\ttarget_addr: %u\n"
+                    "\tsource_addr: %x\n"
+                    "\ttarget_addr: %x\n"
                     "\trow_size: %u\n"
                     "\tnum_rows: %u\n"
                     "\tsrc_stride: %u\n"
@@ -394,7 +394,7 @@ void execute_block_mem_command(BlockMemCommand *command,
             command->target_address + i * command->target_stride;
 
         if (settings->debug_over_uart) {
-            uart_printf("\tRow %u: src=%u, dst=%u, size=%u\n", i,
+            uart_printf("\tRow %u: src=%x, dst=%x, size=%u\n", i,
                         current_source_address, current_target_address,
                         command->row_size_bytes);
         }
