@@ -1,3 +1,7 @@
+# Copyright (c) 2025 Ben Krusekamp
+# Licensed under the MIT license. See LICENSE file in the project root for details.
+# SPDX-License-Identifier: MIT
+
 import os
 end_prefix = "load_end_"
 start_prefix = "load_start_"

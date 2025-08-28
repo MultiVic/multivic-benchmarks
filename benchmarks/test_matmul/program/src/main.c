@@ -1,3 +1,7 @@
+// Copyright (c) 2025 Maximilian Kirschner
+// Licensed under the MIT license. See LICENSE file in the project root for details.
+// SPDX-License-Identifier: MIT
+
 #include <riscv_vector.h>
 #include <stdint.h>
 #include <stdbool.h>

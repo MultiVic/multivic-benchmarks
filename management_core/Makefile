@@ -1,3 +1,7 @@
+# Copyright (c) 2025 Ben Krusekamp
+# Licensed under the MIT license. See LICENSE file in the project root for details.
+# SPDX-License-Identifier: MIT
+
 SW_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 SRC_DIR := $(SW_DIR)src
 

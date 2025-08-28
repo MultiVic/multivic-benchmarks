@@ -1,3 +1,7 @@
+// Copyright (c) 2025 Ben Krusekamp
+// Licensed under the MIT license. See LICENSE file in the project root for details.
+// SPDX-License-Identifier: MIT
+
 #ifndef RUNTIME_H
 #define RUNTIME_H
 

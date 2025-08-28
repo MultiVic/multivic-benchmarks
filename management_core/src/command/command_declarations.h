@@ -1,3 +1,7 @@
+// Copyright (c) 2025 Maximilian Kirschner, Ben Krusekamp
+// Licensed under the MIT license. See LICENSE file in the project root for details.
+// SPDX-License-Identifier: MIT
+
 #ifndef COMMAND_DECLARATIONS_H
 #define COMMAND_DECLARATIONS_H
 #include <stdint.h>
