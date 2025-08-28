@@ -1,0 +1,26 @@
+Vicuna Multicore Benchmarks - Copyright (C) Maximilian Kirschner & Ben Krusekamp 2025
+Licensed under the MIT License (the "License"); you may not use this file except in compliance with the License.
+You may obtain a copy of the License at:
+https://opensource.org/licenses/MIT
+
+This project incorporates material from the following third-party projects, which are subject to their own licenses:
+
+---
+1. Components: `compile_helper/linker/template.ld`, `management_core/src/crt0.S`, `management_core/src/lib/dev_access.h`, `management_core/src/lib/gpio.*`
+   Source: https://github.com/lowRISC/ibex-demo-system
+   Original Author: lowRISC contributors
+   License: Apache License 2.0
+
+---
+
+2. Components: `management_core/src/lib/bitfield.*`, `management_core/src/lib/dma.*`, `management_core/src/lib/math.*`, `management_core/src/lib/timer.*`
+   Source: https://github.com/lowRISC/opentitan
+   Original Author: lowRISC contributors
+   License: Apache License 2.0
+
+---
+
+3. Components: `benchmarks/*/toolchain.mk`, `management_core/toolchain.mk`, `management_core/src/lib/uart.*`, `management_core/src/lib/runtime.*`
+   Source: https://github.com/vproc/vicuna
+   Original Author: TU Wien
+   License: Apache-2.0 WITH SHL-2.1
